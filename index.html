@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INT161 · คู่มือภาคปฏิบัติ</title>
+<style>
+:root { color-scheme: light; --paper:#f5f4ee; --surface:#fffefa; --ink:#1a2628; --muted:#4e6263; --line:#d5dcd5; --accent:#18584c; --tint:#e6efe8; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.65 system-ui,sans-serif; }
+a { color:var(--accent); text-underline-offset:.2em; }
+button,input { font:inherit; }
+:focus-visible { outline:3px solid #118171; outline-offset:3px; }
+header { background:#142f2c; color:#f4f7ec; padding:2rem max(1rem,calc((100vw - 68rem)/2)); border-bottom:5px solid #8eb699; }
+header p { margin:.1rem 0 0; color:#d9e9db; }
+h1,h2,h3 { line-height:1.3; margin:0; }
+h1 { font-size:clamp(1.75rem,4vw,2.65rem); }
+h2 { font-size:1.55rem; }
+h3 { font-size:1.05rem; margin-top:1.4rem; }
+.layout { max-width:70rem; padding:1.6rem 1rem 3rem; margin:auto; display:grid; grid-template-columns:13.25rem minmax(0,1fr); gap:1.5rem; align-items:start; }
+aside { position:sticky; top:1rem; }
+aside label { display:block; font-weight:700; }
+input { width:100%; border:1px solid #80968a; border-radius:.45rem; padding:.45rem .6rem; background:var(--surface); color:var(--ink); margin:.3rem 0 .65rem; }
+nav { display:grid; gap:.16rem; }
+nav a { padding:.34rem .55rem; border-radius:.3rem; text-decoration:none; }
+nav a:hover { background:var(--tint); text-decoration:underline; }
+section { background:var(--surface); border:1px solid var(--line); border-radius:.7rem; padding:clamp(1rem,3vw,1.65rem); margin-bottom:1rem; scroll-margin-top:1rem; }
+section:target { border-color:var(--accent); }
+p,ol,ul { margin:.7rem 0; }
+li + li { margin-top:.25rem; }
+.path { color:var(--muted); margin-top:.45rem; }
+code, pre { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
+code { font-size:.9em; }
+:not(pre) > code { background:var(--tint); padding:.08em .25em; border-radius:.2em; overflow-wrap:anywhere; }
+pre { margin:0; overflow:auto; padding:.85rem; background:#edf2ee; border:1px solid var(--line); border-radius:.4rem; font-size:.92rem; line-height:1.5; }
+pre code { font-size:inherit; }
+.table { overflow:auto; }
+table { border-collapse:collapse; width:100%; font-size:.94rem; }
+th,td { text-align:left; padding:.48rem .6rem; vertical-align:top; border-bottom:1px solid var(--line); }
+th { background:var(--tint); }
+.snippet { margin:.7rem 0; }
+.snippet button { margin-bottom:.35rem; padding:.16rem .55rem; border:1px solid #8aab99; border-radius:.35rem; color:var(--accent); background:var(--surface); cursor:pointer; }
+.snippet button:hover { background:var(--tint); }
+.status { margin:0; color:var(--muted); font-size:.9rem; }
+@media (max-width:650px) {
+  .layout { grid-template-columns:minmax(0,1fr); gap:.9rem; padding-top:.85rem; }
+  aside { position:static; }
+  nav { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media print {
+  aside,button,.status { display:none !important; }
+  .layout { display:block; }
+  header { color:#000; background:#fff; padding:0; }
+  header p { color:#000; }
+  section { break-inside:avoid; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>INT161 · คู่มือภาคปฏิบัติ</h1>
+  <p>เทมเพลตสอบ Express, Prisma, MySQL และ Zod</p>
+</header>
+<div class="layout">
+  <aside>
+    <label for="search">ค้นในคู่มือ</label>
+    <input id="search" type="search" placeholder="เช่น 404, skip, schema" autocomplete="off" aria-controls="content">
+    <p class="status" id="search-status" role="status"></p>
+    <nav aria-label="สารบัญ">
+      <a href="#files">ผังไฟล์</a>
+      <a href="#database">MySQL และ Prisma</a>
+      <a href="#validation">Zod</a>
+      <a href="#listing">Filter, Pagination, Relation</a>
+      <a href="#errors">Exception Handler</a>
+      <a href="#postman">เทสใน Postman</a>
+    </nav>
+  </aside>
+  <main id="content">
+    <p id="empty" hidden>ไม่พบหัวข้อ ลองค้นด้วยชื่อไฟล์หรือ HTTP status เช่น <code>sample-route</code> หรือ <code>400</code></p>
+    <section id="files">
+      <h2>ผังไฟล์เทมเพลต</h2>
+      <p>เริ่มจากดูว่าโจทย์ให้รับข้อมูลจากไหน ดึงข้อมูลอะไร และต้องตอบ JSON รูปแบบไหน</p>
+      <div class="table">
+      <table>
+        <thead><tr><th scope="col">ไฟล์หรือโฟลเดอร์</th><th scope="col">ใช้ทำอะไร</th></tr></thead>
+        <tbody>
+          <tr><td><code>prisma/schema.prisma</code></td><td>ดูชื่อ model, field และ relation หลังเตรียม schema</td></tr>
+          <tr><td><code>src/schemas/</code></td><td>ใช้กฎร่วมใน <code>common-schema.js</code> และดูตัวอย่างจาก <code>sample-zod-schema.js</code></td></tr>
+          <tr><td><code>src/routes/sample-route.js</code></td><td>ต่อ <code>validate()</code> เรียก service แล้วส่ง response</td></tr>
+          <tr><td><code>src/services/example-service.js</code></td><td>เติม Prisma ใน <code>getAllObjects()</code>, <code>getObject()</code> หรือฟังก์ชัน CRUD ตามโจทย์</td></tr>
+          <tr><td><code>src/routes/api-response.js</code></td><td>เช็กรูปแบบ JSON และชื่อฟิลด์ pagination</td></tr>
+          <tr><td><code>src/app-for-*.js</code></td><td>mount route ตาม path ในโจทย์ แล้วต่อ <code>errorHandler</code></td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <section id="database">
+      <h2>MySQL และ Prisma</h2>
+      <p class="path"><code>.env</code> · <code>prisma7.config.ts</code> · <code>src/configs/prisma-client.js</code></p>
+      <ol>
+        <li>ใช้ค่าฐานข้อมูลจากโจทย์ <code>prisma7.config.ts</code> อ่าน <code>DATABASE_URL</code> ส่วน adapter ตอนรัน API อ่าน <code>DB_HOST</code>, <code>DB_PORT</code>, <code>DB_USER</code>, <code>DB_PASSWORD</code>, <code>DB_NAME</code></li>
+        <li>ถ้าโจทย์ให้ฐานที่มีตารางอยู่แล้ว ใช้ <code>db pull</code> แล้วเปิด <code>prisma/schema.prisma</code> เช็กชื่อ model และ relation ที่ได้</li>
+        <li>เมื่อ schema พร้อม ให้ <code>generate</code> Prisma Client แล้วรันไฟล์ app ตามชื่อจริง</li>
+      </ol>
+      <pre><code>npx prisma db pull --config prisma7.config.ts
+npx prisma generate --config prisma7.config.ts</code></pre>
+      <p><strong>ถ้าเจอ pool error</strong> เช็กว่า MySQL รันอยู่ แล้วเทียบ host, port, user และชื่อฐานของ adapter กับค่าที่อาจารย์กำหนด</p>
+    </section>
+
+    <section id="validation">
+      <h2>Zod · query, params, body</h2>
+      <p class="path"><code>src/routes/sample-route.js</code> · middleware <code>validate()</code></p>
+      <p>ชื่อด้านซ้ายบอกตำแหน่งข้อมูล ชื่อด้านขวาบอก schema ที่ใช้ตรวจ ผ่านแล้วอ่านค่าจาก <code>res.locals.input</code></p>
+      <div class="table">
+      <table>
+        <thead><tr><th scope="col">โจทย์ซ้อม</th><th scope="col">คู่ที่ส่งให้ validate</th><th scope="col">ค่าหลังตรวจ</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET /brands?page=2</code></td><td><code>query: brandQuerySchema</code></td><td><code>res.locals.input.query</code></td></tr>
+          <tr><td><code>GET /brands/1</code></td><td><code>params: idParamsSchema</code></td><td><code>res.locals.input.params.id</code></td></tr>
+          <tr><td><code>POST /brands</code></td><td><code>body: brandCreateSchema</code></td><td><code>res.locals.input.body</code></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>ตัวอย่างเติม route รายตัว โดย import <code>validate</code> จาก <code>../middlewares/validate.js</code> และ <code>idParamsSchema</code> จาก <code>../schemas/common-schema.js</code></p>
+      <pre><code>router.get("/:id", validate({ params: idParamsSchema }), async (req, res) =&gt; {
+    const id = res.locals.input.params.id;
+    const object = await service.getObject(id);
+    return apiResponse(res, object);
+});</code></pre>
+      <p>ถ้ารับสองส่วน เช่น <code>PUT /brands/:id</code> ใส่พร้อมกันได้ด้วย <code>validate({ params: idParamsSchema, body: brandUpdateSchema })</code> โดยให้ schema ตรงกับฟิลด์ที่โจทย์เปิดให้แก้</p>
+    </section>
+
+    <section id="listing">
+      <h2>Prisma · Filtering, Pagination, Relations</h2>
+      <p class="path"><code>src/services/example-service.js</code> · <code>getAllObjects(query)</code></p>
+      <p>ตัวอย่างจากโจทย์ซ้อม <code>/brands</code> ใช้ชื่อ model และ relation ตาม schema ของฐานฝึก ตอนสอบให้เช็กชื่อใน schema ของโจทย์</p>
+      <pre><code>export async function getAllObjects(query) {
+    const { name, countryOfOrigin, page, limit } = query;
+    const where = {};
+    if (name !== undefined) where.name = { contains: name };
+    if (countryOfOrigin !== undefined) {
+        where.countryOfOrigin = { contains: countryOfOrigin };
+    }
+
+    return Promise.all([
+        prisma.brands.findMany({
+            where,
+            orderBy: { id: "asc" },
+            skip: (page - 1) * limit,
+            take: limit,
+            include: {
+                products: { select: { id: true, name: true } }
+            }
+        }),
+        prisma.brands.count({ where })
+    ]);
+}</code></pre>
+      <p><code>skip</code> ข้ามรายการจากหน้าก่อน <code>take</code> จำกัดขนาดหน้า และ <code>count({ where })</code> นับทุกรายการที่ตรงตัวกรองก่อนแบ่งหน้า</p>
+      <h3>ส่งผลจาก <code>router.get("/")</code> ใน <code>sample-route.js</code></h3>
+      <pre><code>const query = res.locals.input.query;
+const [objects, totalItems] = await service.getAllObjects(query);
+return apiResponse(res, objects, {
+    page: query.page,
+    size: query.limit,
+    totalItems
+});</code></pre>
+      <p>ตัวช่วยในเทมเพลตรับ <code>size</code> จึงส่ง <code>size: query.limit</code> ถ้าโจทย์ตรวจ <code>hasNextPage</code> ตามความหมายว่ามีหน้าถัดไป ให้เช็กว่าเงื่อนไขเป็น <code>page &lt; totalPages</code> ตามสัญญา response ของโจทย์</p>
+    </section>
+
+    <section id="errors">
+      <h2>Exception Handler · 400, 404, 409</h2>
+      <p class="path"><code>src/services/example-service.js</code> · <code>getObject(id)</code></p>
+      <p><code>findUnique()</code> คืน <code>null</code> เมื่อไม่พบแถว ใช้ <code>AppError</code> จาก <code>../middlewares/error-handler.js</code> แล้วคืน <code>row</code> ในกรณีเจอ</p>
+      <pre><code>export async function getObject(id) {
+    const row = await prisma.brands.findUnique({ where: { id } });
+    if (row === null) {
+        throw new AppError(404, "No brand found with id: " + id);
+    }
+    return row;
+}</code></pre>
+      <ul>
+        <li><strong>400</strong> Zod ตรวจไม่ผ่าน ดู <code>code: "VALIDATION_FAILED"</code></li>
+        <li><strong>404</strong> รูปแบบ ID ถูก แต่หาแถวไม่เจอ ดู <code>error.code: "NOT_FOUND"</code></li>
+        <li><strong>409</strong> ใน handler ที่ให้มา <code>P2002</code> คือ unique conflict และ <code>P2003</code> คือ relation conflict</li>
+      </ul>
+      <p>ใน <code>src/app-for-*.js</code> ให้ import <code>errorHandler</code> และวาง <code>app.use(errorHandler)</code> หลัง mount route</p>
+    </section>
+
+    <section id="postman">
+      <h2>เทสใน Postman</h2>
+      <p>URL ด้านล่างใช้กับโจทย์ซ้อม <code>/brands</code> บน <code>http://localhost:3000</code> ให้เปลี่ยน path ตาม route ที่ mount ตอนสอบ</p>
+      <div class="table">
+      <table>
+        <thead><tr><th scope="col">Request</th><th scope="col">เกณฑ์ผ่าน</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET /brands?page=2&amp;limit=5</code></td><td><code>200</code> ในฐานฝึกได้ ID 6–10 พร้อม <code>products</code> ถ้าใช้ <code>apiResponse</code> ตรวจที่ <code>data</code> และ <code>pagination</code></td></tr>
+          <tr><td><code>GET /brands?name=Apple&amp;page=2&amp;limit=5</code></td><td><code>200</code> ได้รายการว่าง ถ้าฐานมี Apple แถวเดียว ยอด <code>pagination.total</code> ยังเป็น 1</td></tr>
+          <tr><td><code>GET /brands/abc</code></td><td><code>400</code> และ issue ชี้ <code>params.id</code></td></tr>
+          <tr><td><code>GET /brands/999999</code></td><td><code>404 NOT_FOUND</code> ในฐานฝึก</td></tr>
+          <tr><td><code>GET /brands/1</code></td><td><code>200</code> พร้อม Apple ในฐานฝึก</td></tr>
+          <tr><td><code>POST /brands</code> ส่งเฉพาะ <code>name</code></td><td><code>400</code> ถ้าโจทย์บังคับ <code>countryOfOrigin</code></td></tr>
+          <tr><td><code>POST /brands</code> ส่ง <code>name</code> ใหม่ และ <code>countryOfOrigin</code></td><td><code>201</code> พร้อมข้อมูลที่สร้าง เคสนี้เพิ่มแถวจริงในฐานฝึก</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>สำหรับ POST เลือก <strong>Body → raw → JSON</strong> ตัวอย่างข้อมูลสำหรับฐานฝึก</p>
+      <pre><code>{"name":"Exam Practice Brand","countryOfOrigin":"Thailand"}</code></pre>
+    </section>
+  </main>
+</div>
+<script>
+const search = document.querySelector("#search");
+const status = document.querySelector("#search-status");
+const sections = [...document.querySelectorAll("main section")];
+const links = [...document.querySelectorAll("nav a")];
+const entries = sections.map(section => ({
+    section,
+    text: section.textContent.toLowerCase()
+}));
+
+function filterSections() {
+    const terms = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    let count = 0;
+    for (const { section, text } of entries) {
+        section.hidden = !terms.every(term => text.includes(term));
+        if (!section.hidden) count++;
+    }
+    for (const link of links) {
+        link.hidden = document.querySelector(link.hash).hidden;
+    }
+    document.querySelector("#empty").hidden = count > 0;
+    status.textContent = terms.length ? "พบ " + count + " หัวข้อ" : "";
+}
+
+search.addEventListener("input", filterSections);
+search.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        search.value = "";
+        filterSections();
+    }
+});
+
+for (const code of document.querySelectorAll("pre > code")) {
+    const pre = code.parentElement;
+    const snippet = document.createElement("div");
+    snippet.className = "snippet";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "คัดลอกโค้ด";
+    button.addEventListener("click", async () => {
+        try {
+            await navigator.clipboard.writeText(code.textContent);
+            button.textContent = "คัดลอกแล้ว";
+        } catch {
+            const range = document.createRange();
+            range.selectNodeContents(code);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            if (document.execCommand("copy")) {
+                selection.removeAllRanges();
+                button.textContent = "คัดลอกแล้ว";
+            } else {
+                button.textContent = "เลือกโค้ดแล้ว กด ⌘C หรือ Ctrl+C";
+            }
+        }
+    });
+    pre.before(snippet);
+    snippet.append(button, pre);
+}
+</script>
+</body>
+</html>
