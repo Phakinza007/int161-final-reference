@@ -33,8 +33,13 @@ li + li { margin-top:.25rem; }
 code, pre { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
 code { font-size:.9em; }
 :not(pre) > code { background:var(--tint); padding:.08em .25em; border-radius:.2em; overflow-wrap:anywhere; }
-pre { margin:0; overflow:auto; padding:.85rem; background:#edf2ee; border:1px solid var(--line); border-radius:.4rem; font-size:.92rem; line-height:1.5; }
+pre { margin:0; overflow:auto; padding:.85rem; background:#eef2f5; border:1px solid var(--line); border-radius:.4rem; font-size:.92rem; line-height:1.6; }
 pre code { font-size:inherit; }
+.code-keyword { color:#6937a5; font-weight:650; }
+.code-function { color:#07569a; font-weight:600; }
+.code-string { color:#17643d; }
+.code-number { color:#9a411a; }
+.code-comment { color:#566570; }
 .table { overflow:auto; }
 table { border-collapse:collapse; width:100%; font-size:.94rem; }
 th,td { text-align:left; padding:.48rem .6rem; vertical-align:top; border-bottom:1px solid var(--line); }
@@ -47,6 +52,7 @@ th { background:var(--tint); }
   .layout { grid-template-columns:minmax(0,1fr); gap:.9rem; padding-top:.85rem; }
   aside { position:static; }
   nav { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  pre { white-space:pre-wrap; overflow-wrap:anywhere; }
 }
 @media print {
   aside,button,.status { display:none !important; }
@@ -74,6 +80,7 @@ th { background:var(--tint); }
       <a href="#listing">Filter, Pagination, Relation</a>
       <a href="#errors">Exception Handler</a>
       <a href="#postman">เทสใน Postman</a>
+      <a href="#sources">เทียบกับบทเรียน</a>
     </nav>
   </aside>
   <main id="content">
@@ -104,7 +111,7 @@ th { background:var(--tint); }
         <li>ถ้าโจทย์ให้ฐานที่มีตารางอยู่แล้ว ใช้ <code>db pull</code> แล้วเปิด <code>prisma/schema.prisma</code> เช็กชื่อ model และ relation ที่ได้</li>
         <li>เมื่อ schema พร้อม ให้ <code>generate</code> Prisma Client แล้วรันไฟล์ app ตามชื่อจริง</li>
       </ol>
-      <pre><code>npx prisma db pull --config prisma7.config.ts
+      <pre><code data-language="shell">npx prisma db pull --config prisma7.config.ts
 npx prisma generate --config prisma7.config.ts</code></pre>
       <p><strong>ถ้าเจอ pool error</strong> เช็กว่า MySQL รันอยู่ แล้วเทียบ host, port, user และชื่อฐานของ adapter กับค่าที่อาจารย์กำหนด</p>
     </section>
@@ -130,6 +137,7 @@ npx prisma generate --config prisma7.config.ts</code></pre>
     return apiResponse(res, object);
 });</code></pre>
       <p>ถ้ารับสองส่วน เช่น <code>PUT /brands/:id</code> ใส่พร้อมกันได้ด้วย <code>validate({ params: idParamsSchema, body: brandUpdateSchema })</code> โดยให้ schema ตรงกับฟิลด์ที่โจทย์เปิดให้แก้</p>
+      <p><strong>จำจากสไลด์ Zod</strong> <code>strictObject</code> ปฏิเสธฟิลด์เกิน และ <code>safeParseAsync()</code> ให้ middleware ส่งรายการข้อผิดพลาดได้ ส่วนการแปลงชนิดทำใน schema เช่น <code>"2"</code> เป็นเลข <code>2</code> ก่อนคำนวณหน้า</p>
     </section>
 
     <section id="listing">
@@ -158,6 +166,7 @@ npx prisma generate --config prisma7.config.ts</code></pre>
     ]);
 }</code></pre>
       <p><code>skip</code> ข้ามรายการจากหน้าก่อน <code>take</code> จำกัดขนาดหน้า และ <code>count({ where })</code> นับทุกรายการที่ตรงตัวกรองก่อนแบ่งหน้า</p>
+      <p><strong>จำจากสไลด์ Prisma</strong> หลายฟิลด์ใน <code>where</code> ใช้ AND โดยปริยาย ถ้าโจทย์บอก “อย่างใดอย่างหนึ่ง” ให้ใช้ <code>OR</code> ส่วนตัวกรองช่วงใช้ <code>gte</code> และ <code>lte</code> สไลด์ยังกล่าวถึง cursor pagination คู่มือนี้ใช้ <code>skip/take</code> สำหรับโจทย์เลขหน้า</p>
       <h3>ส่งผลจาก <code>router.get("/")</code> ใน <code>sample-route.js</code></h3>
       <pre><code>const query = res.locals.input.query;
 const [objects, totalItems] = await service.getAllObjects(query);
@@ -208,6 +217,21 @@ return apiResponse(res, objects, {
       <p>สำหรับ POST เลือก <strong>Body → raw → JSON</strong> ตัวอย่างข้อมูลสำหรับฐานฝึก</p>
       <pre><code>{"name":"Exam Practice Brand","countryOfOrigin":"Thailand"}</code></pre>
     </section>
+    <section id="sources">
+      <h2>เทียบกับบทเรียน</h2>
+      <div class="table">
+      <table>
+        <thead><tr><th scope="col">สื่อเรียน</th><th scope="col">สิ่งที่ครอบคลุมในคู่มือนี้</th></tr></thead>
+        <tbody>
+          <tr><td>5 พ.ย. · Transcript Prisma ORM</td><td>เตรียม schema และสร้าง Prisma Client</td></tr>
+          <tr><td>19 พ.ย. · Transcript และสไลด์ Input Validation</td><td>ตรวจ <code>query</code>, <code>params</code>, <code>body</code> ด้วย middleware และอ่านข้อมูลหลังตรวจ</td></tr>
+          <tr><td>26 พ.ย. · Transcript และสไลด์ Prisma</td><td><code>where</code>, การเรียง, การแบ่งหน้า และ <code>include/select</code> ช่วงท้ายอาจารย์ชวนให้ลองเพิ่ม query และกรองชื่อหรือประเทศใน <code>/brands</code></td></tr>
+          <tr><td>1 ต.ค. · Transcript Exception Handling</td><td>ทวนแนวคิด handler กลาง ส่วนตัวอย่าง <code>AppError</code> และสถานะอิงโค้ดใน ZIP เทมเพลตสอบ</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>ครบหัวข้อภาคปฏิบัติในประกาศ ส่วน Authentication / Authorization เป็นหัวข้อข้อกา</p>
+    </section>
   </main>
 </div>
 <script>
@@ -242,7 +266,28 @@ search.addEventListener("keydown", event => {
     }
 });
 
+function highlight(code) {
+    const source = code.textContent;
+    const tokens = code.dataset.language === "shell"
+        ? /(?<function>^\s*npx\b)|(?<keyword>--[\w-]+)/gm
+        : /(?<comment>\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(?<string>"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|(?<keyword>\b(?:export|async|function|const|let|return|await|if|else|throw|new|null|undefined|true|false)\b)|(?<number>\b\d+(?:\.\d+)?n?\b)|(?<function>\b[A-Za-z_$][\w$]*(?=\s*\())/g;
+    const contents = document.createDocumentFragment();
+    let offset = 0;
+    for (const token of source.matchAll(tokens)) {
+        contents.append(source.slice(offset, token.index));
+        const kind = Object.keys(token.groups).find(name => token.groups[name] !== undefined);
+        const span = document.createElement("span");
+        span.className = "code-" + kind;
+        span.textContent = token[0];
+        contents.append(span);
+        offset = token.index + token[0].length;
+    }
+    contents.append(source.slice(offset));
+    code.replaceChildren(contents);
+}
+
 for (const code of document.querySelectorAll("pre > code")) {
+    highlight(code);
     const pre = code.parentElement;
     const snippet = document.createElement("div");
     snippet.className = "snippet";
