@@ -2,21 +2,26 @@
   "info": {
     "name": "INT161 · Final Exam Smoke Test (CRUD + Validation + Errors)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Import into Postman. Set collection variables `base_url` (e.g. http://localhost:3000) and `resource` (e.g. api/brands). If your Prisma schema uses snake_case without @map, change `countryOfOrigin` to `country_of_origin` in POST/PUT bodies."
+    "description": "Import into Postman. Set collection variables `base_url` (default http://localhost:3000/api) and `resource` (default brands, without slashes). Request 10 auto-generates a unique `test_brand_name` so you can re-run the collection cleanly. If your Prisma schema uses snake_case without @map, change `countryOfOrigin` to `country_of_origin` in POST/PUT bodies."
   },
   "variable": [
     {
       "key": "base_url",
-      "value": "http://localhost:3000",
+      "value": "http://localhost:3000/api",
       "type": "string"
     },
     {
       "key": "resource",
-      "value": "api/brands",
+      "value": "brands",
       "type": "string"
     },
     {
       "key": "created_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "test_brand_name",
       "value": "",
       "type": "string"
     }
@@ -356,7 +361,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"Exam Practice Brand\",\n  \"countryOfOrigin\": \"Thailand\",\n  \"website\": \"https://example.com\",\n  \"isActive\": true\n}"
+          "raw": "{\n  \"name\": \"{{test_brand_name}}\",\n  \"countryOfOrigin\": \"Thailand\",\n  \"website\": \"https://example.com\",\n  \"isActive\": true\n}"
         },
         "url": {
           "raw": "{{base_url}}/{{resource}}",
@@ -365,6 +370,15 @@
         }
       },
       "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('test_brand_name', 'Exam Practice ' + Date.now());"
+            ]
+          }
+        },
         {
           "listen": "test",
           "script": {
@@ -394,7 +408,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"Exam Practice Brand\",\n  \"countryOfOrigin\": \"Thailand\"\n}"
+          "raw": "{\n  \"name\": \"{{test_brand_name}}\",\n  \"countryOfOrigin\": \"Thailand\"\n}"
         },
         "url": {
           "raw": "{{base_url}}/{{resource}}",
@@ -429,7 +443,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"Exam Practice Brand Updated\",\n  \"countryOfOrigin\": \"Japan\",\n  \"website\": \"https://updated.example.com\",\n  \"isActive\": false\n}"
+          "raw": "{\n  \"name\": \"{{test_brand_name}} Updated\",\n  \"countryOfOrigin\": \"Japan\",\n  \"website\": \"https://updated.example.com\",\n  \"isActive\": false\n}"
         },
         "url": {
           "raw": "{{base_url}}/{{resource}}/{{created_id}}",
@@ -446,7 +460,7 @@
               "pm.test('Status 200', () => pm.response.to.have.status(200));",
               "const body = pm.response.json();",
               "pm.test('Updated name matches payload', () => {",
-              "  pm.expect(body.data.name).to.eql('Exam Practice Brand Updated');",
+              "  pm.expect(body.data.name).to.eql(pm.collectionVariables.get('test_brand_name') + ' Updated');",
               "});"
             ]
           }

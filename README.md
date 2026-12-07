@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | [`index.html`](index.html) | **คู่มือภาคปฏิบัติไฟล์เดียวจบ (Offline 100%)** ดับเบิลคลิกเปิดในเบราว์เซอร์ได้ทันที มี Search คีย์ลัด `/`, Category Chips, 10-Step Checklist, Error Triage, สูตร `@map` แก้ `snake_case`, Zod v4 Cookbook, CRUD ครบ 6 endpoints, `$transaction` + DTO flatten และ Copy-Ready code | เปิดใช้ใน **ภาคปฏิบัติ** (ช่วงโหลดข้อมูล 15 นาทีแรกตามกติกาอาจารย์) |
 | [`postman/INT161-Practice.postman_collection.json`](postman/INT161-Practice.postman_collection.json) | ชุดทดสอบ Postman 17 เคสครบทุกสถานะ (`200`, `201`, `204`, `400`, `404`, `409`, `415`) ใช้ตัวแปร `{{base_url}}` และ `{{resource}}` | Import เข้า Postman เพื่อ Smoke Test |
-| [`theory-cram.html`](theory-cram.html) | **ชีตทวนข้อกา 60 ข้อ** (Prisma ORM, JWT/JWKS Auth & RBAC/PBAC/ABAC, Zod Validation, Offset vs Cursor Pagination + 15 Flashcards) | **อ่านทวนก่อนเข้าสอบเท่านั้น** (ข้อกาเป็น **Close Book** ห้ามเปิดในห้องสอบ) |
+| [`theory-cram.html`](theory-cram.html) | **ชีตทวนข้อกา 60 ข้อ** (Prisma ORM, JWT/JWKS Auth & RBAC/PBAC/ABAC, Zod Validation, Offset vs Cursor Pagination + 18 Flashcards) | **อ่านทวนก่อนเข้าสอบเท่านั้น** (ข้อกาเป็น **Close Book** ห้ามเปิดในห้องสอบ) |
 
 ## จุดสำคัญที่ต้องเช็กใน 10 นาทีแรกของภาคปฏิบัติ
 

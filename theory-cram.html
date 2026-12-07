@@ -285,7 +285,7 @@ th { background: var(--surface-alt); font-weight: 700; }
     <a class="navpill" href="#u-prisma">2. Prisma ORM &amp; CRUD</a>
     <a class="navpill" href="#u-zod">3. Input Validation &amp; Zod</a>
     <a class="navpill" href="#u-query">4. Filtering, Pagination &amp; Relations</a>
-    <a class="navpill" href="#flashcards">5. 15 คำถามหลอกยอดฮิต</a>
+    <a class="navpill" href="#flashcards">5. 18 คำถามหลอกยอดฮิต</a>
   </div>
 </nav>
 
@@ -354,7 +354,8 @@ th { background: var(--surface-alt); font-weight: 700; }
             </ul>
           </li>
           <li><strong>ทำไมต้องสร้าง <code>const publicKeys = createRemoteJWKSet(url)</code> ไว้นอก middleware?</strong> เพื่อให้ทุก request ใช้ <strong>cache ของ Public Keys ร่วมกัน</strong> (Request แรกไป GET Keycloak JWKS แล้วเก็บ cache; Request ถัดไปใช้ cache + จับคู่ด้วย <code>kid</code> ใน JWT header)</li>
-          <li><strong>สิ่งที่ <code>jwtVerify()</code> ตรวจ:</strong> signature, <code>issuer</code>, <code>audience</code>, <code>algorithms: ['RS256']</code>, <code>requiredClaims: ['sub','exp','iat']</code>, <code>clockTolerance: 5</code> และเช็ก <code>payload.typ === 'Bearer'</code></li>
+          <li><strong>สิ่งที่ <code>jwtVerify()</code> ตรวจ:</strong> signature, <code>issuer</code>, <code>audience</code>, <code>algorithms: ['RS256']</code>, <code>requiredClaims: ['sub','exp','iat']</code>, <code>clockTolerance: 5</code> (เผื่อเวลาระหว่าง Auth Server กับ API เหลื่อมกันไม่เกิน 5 วินาที) และเช็ก <code>payload.typ === 'Bearer'</code> (กันคนส่ง Refresh Token หรือ ID Token มาแอบใช้แทน Access Token)</li>
+          <li><strong>การเก็บ JWT ฝั่ง Client:</strong> <code>HttpOnly Cookie</code> (JS อ่านไม่ได้ → กัน XSS แต่ต้องจัดการ CSRF) vs <code>localStorage</code> (สะดวกสำหรับ SPA แต่เสี่ยงถูกขโมยผ่าน XSS) — และควรตั้งอายุ Access Token ให้สั้น คู่กับ Refresh Token</li>
           <li><strong>Status Codes ของ Auth Middleware:</strong>
             <ul>
               <li><code>401</code>: ไม่มี header / รูปแบบไม่ใช่ Bearer / token ปลอมหรือหมดอายุ / <code>typ !== 'Bearer'</code></li>
@@ -405,6 +406,7 @@ th { background: var(--surface-alt); font-weight: 700; }
           <li><strong>Prisma Studio:</strong> GUI บนเว็บสำหรับดูและแก้ไขข้อมูลใน DB</li>
           <li><strong>2 วิธีได้ Data Model:</strong> (1) เขียนเองแล้วใช้ Prisma Migrate (2) Introspect จาก DB ที่มีอยู่แล้วด้วย <code>npx prisma db pull</code></li>
           <li><strong>Prisma 7 Setup:</strong> ใช้ <code>prisma7.config.ts</code> (อ่าน <code>DATABASE_URL</code>), <code>provider = "prisma-client"</code>, และ driver adapter <code>@prisma/adapter-mariadb</code> + <code>app.set("json replacer", ...)</code> สำหรับแปลง <code>BigInt</code> เป็น string</li>
+          <li><strong>Prisma Schema Decorators สำคัญ:</strong> <code>@id</code> (Primary Key), <code>@default(autoincrement())</code>, <code>@unique</code>, <code>@map("col_name")</code> (แมปชื่อฟิลด์ camelCase กับคอลัมน์ snake_case), <code>@@index([col])</code>, <code>@relation(fields: [brandId], references: [id])</code>, <code>@db.VarChar(n)</code>, <code>@db.Decimal(10, 2)</code></li>
         </ul>
       </article>
 
@@ -443,8 +445,9 @@ th { background: var(--surface-alt); font-weight: 700; }
       <article class="card">
         <h3>แนวคิดหลัก &amp; ความต่างของแต่ละวิธีใน Zod</h3>
         <ul>
+          <li><strong>Validate at FE vs Validate at BE:</strong> ฝั่ง Frontend มีไว้เพื่อ <strong>UX</strong> (แจ้งเตือนเร็ว) แต่ถูก bypass ได้ง่ายด้วย Postman/curl; ฝั่ง <strong>Backend จำเป็นเสมอ</strong> เพื่อความปลอดภัยและรักษาความถูกต้องของข้อมูล (Security &amp; Data Integrity)</li>
           <li><strong>ทำไม Prisma + TypeScript อย่างเดียวไม่พอ?</strong> TypeScript ถูกลบทิ้งตอน runtime, <code>req.body/params/query</code> เป็น untrusted input, <code>req.params</code> &amp; <code>req.query</code> เป็น <code>string</code> เสมอ (ส่งเข้า Prisma <code>skip/take</code> พัง), และถ้าไม่ validate จะหลุดไปเป็น <code>500 PrismaClientValidationError</code></li>
-          <li><strong>Validate at the Boundary:</strong> ตรวจที่ Middleware (<code>Request → Auth → Validation → Controller/Service</code>) ก่อนถึง DB และเก็บค่าที่ผ่านแล้วแยกจาก <code>req</code> ดิบ (เช่น <code>res.locals.input</code>)</li>
+          <li><strong>Validate at the Boundary &amp; Express 5:</strong> ตรวจที่ Middleware (<code>Request → Auth → Validation → Controller/Service</code>) ก่อนถึง DB และเก็บค่าที่ผ่านแล้วแยกจาก <code>req</code> ดิบไว้ที่ <code>res.locals.input</code> (ใน Express 5 ค่า <code>req.query</code> เป็น read-only getter เขียนทับไม่ได้!)</li>
           <li><strong>OWASP:</strong> Open Worldwide Application Security Project (ป้องกัน injection / mass assignment)</li>
           <li><strong><code>.parse(data)</code> vs <code>.safeParse(data)</code>:</strong> <code>.parse()</code> <strong>throws error</strong> เมื่อผิด (ต้อง try/catch); <code>.safeParse()</code> / <code>.safeParseAsync()</code> <strong>ไม่ throw</strong> คืน <code>{ success: true, data }</code> หรือ <code>{ success: false, error }</code></li>
           <li><strong><code>z.object()</code> vs <code>z.strictObject()</code>:</strong> <code>z.object()</code> ตัดฟิลด์เกินออกเงียบ ๆ (strip) แล้วผ่าน; <code>z.strictObject()</code> <strong>ปฏิเสธทันที (fail)</strong> เมื่อมีฟิลด์แปลกปลอม (เช่น <code>isAdmin: true</code>)</li>
@@ -479,6 +482,7 @@ th { background: var(--surface-alt); font-weight: 700; }
             </tbody>
           </table>
         </div>
+        <div class="note-warn"><strong>ทวนของเก่าที่อาจารย์ย้ำว่า “ตัดทิ้งไม่ได้”:</strong> (1) <strong>Idempotency:</strong> <code>GET</code>, <code>PUT</code>, <code>DELETE</code> เป็น Idempotent (ยิงซ้ำได้ผลสถานะเดิม) ส่วน <code>POST</code> ไม่ใช่ (ยิงซ้ำสร้างแถวเพิ่ม) (2) <strong>Express Error Middleware</strong> ต้องรับครบ 4 พารามิเตอร์ <code>(err, req, res, next)</code> และวางต่อท้ายทุก route</div>
       </article>
     </div>
   </section>
@@ -524,11 +528,11 @@ th { background: var(--surface-alt); font-weight: 700; }
   </section>
 
   <!-- ============================================================ -->
-  <!-- 5. 15 ACTIVE-RECALL FLASHCARDS                               -->
+  <!-- 5. 18 ACTIVE-RECALL FLASHCARDS                               -->
   <!-- ============================================================ -->
   <section id="flashcards">
     <div class="sec-head">
-      <h2>5. 15 คำถามหลอกยอดฮิต (คลิกเพื่อดูเฉลย)</h2>
+      <h2>5. 18 คำถามหลอกยอดฮิต (คลิกเพื่อดูเฉลย)</h2>
       <span>ฝึกตอบในใจก่อนคลิกเปิดเฉลยเพื่อวัดความจำก่อนเข้าห้องสอบ</span>
     </div>
     <div class="fc-controls">
@@ -595,6 +599,18 @@ th { background: var(--surface-alt); font-weight: 700; }
       <div class="fc-item">
         <button type="button" class="fc-q" aria-expanded="false"><span>15. ทำไมการเลือกฟิลด์ด้วย Prisma <code>select</code> ถึงดีกว่าการ <code>findMany()</code> ทุกคอลัมน์แล้วค่อย <code>.map()</code> ตัดฟิลด์ออกใน Express?</span><span class="fc-tag">Prisma</span></button>
         <div class="fc-a" hidden>เพราะ <code>select</code> สั่งให้ SQL ดึงเฉพาะคอลัมน์ที่ต้องการตั้งแต่ระดับ Database → ลด I/O, ลด memory ของแอป, payload เล็กลง และลดความเสี่ยงที่ sensitive fields จะถูกโหลดขึ้นมาใน memory</div>
+      </div>
+      <div class="fc-item">
+        <button type="button" class="fc-q" aria-expanded="false"><span>16. ทำไมมี Validation ที่ Frontend แล้ว ยังต้อง Validate ที่ Backend อีก?</span><span class="fc-tag">Validation</span></button>
+        <div class="fc-a" hidden>Frontend validation ช่วยเรื่อง <strong>UX</strong> เท่านั้น แต่ผู้โจมตีสามารถยิง request ตรงผ่าน Postman / curl ข้ามหน้าเว็บได้เสมอ <strong>Backend validation</strong> จึงเป็นแนวป้องกันจริงเพื่อความปลอดภัยและ Data Integrity</div>
+      </div>
+      <div class="fc-item">
+        <button type="button" class="fc-q" aria-expanded="false"><span>17. ใน <code>authenticate.js</code> ทำไมต้องตรวจ <code>if (payload.typ !== 'Bearer')</code> เพิ่มหลัง <code>jwtVerify()</code> ผ่านแล้ว?</span><span class="fc-tag">Auth</span></button>
+        <div class="fc-a" hidden>เพื่อป้องกันไม่ให้ client ส่ง token ผิดประเภท (เช่น <strong>Refresh Token</strong> หรือ <strong>ID Token</strong> ที่ sign ด้วย key เดียวกัน) มาใช้แทน <strong>Access Token</strong></div>
+      </div>
+      <div class="fc-item">
+        <button type="button" class="fc-q" aria-expanded="false"><span>18. ทำไมใน Prisma บน MySQL การใส่ <code>mode: "insensitive"</code> ใน <code>contains</code> ถึง error และเกิดอะไรขึ้นใน Express 5 ถ้าเขียน <code>req.query = parsed</code>?</span><span class="fc-tag">Trap</span></button>
+        <div class="fc-a" hidden>(1) MySQL ไม่รองรับ option <code>mode</code> ใน Prisma (ใช้ได้เฉพาะ PostgreSQL/MongoDB; MySQL collation <code>utf8mb4_*_ci</code> ไม่สนตัวพิมพ์ใหญ่อยู่แล้ว) (2) ใน Express 5 ค่า <code>req.query</code> เป็น read-only getter เขียนทับไม่ได้ จึงเก็บค่าที่ผ่าน Zod ไว้ใน <code>res.locals.input</code> แทน</div>
       </div>
     </div>
   </section>

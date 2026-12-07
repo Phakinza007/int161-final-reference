@@ -173,12 +173,12 @@ button, input { font: inherit; }
   gap: 0.35rem;
 }
 .chip {
-  padding: 0.25rem 0.62rem;
+  padding: 0.22rem 0.56rem;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--surface);
   color: var(--ink-soft);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 500;
   cursor: pointer;
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
@@ -202,7 +202,7 @@ button, input { font: inherit; }
 }
 aside {
   position: sticky;
-  top: 6.4rem;
+  top: calc(var(--toolbar-h, 7.5rem) + 0.75rem);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -241,7 +241,7 @@ main { min-width: 0; }
 /* Sections & Recipe Cards */
 section {
   margin-bottom: 1.35rem;
-  scroll-margin-top: 6.6rem;
+  scroll-margin-top: calc(var(--toolbar-h, 7.5rem) + 0.75rem);
 }
 .section-head {
   display: flex;
@@ -525,7 +525,7 @@ tbody tr:hover { background: #f8fafc; }
   <div class="topbar-inner">
     <div>
       <h1>INT161 · คู่มือภาคปฏิบัติ (Exam Cockpit)</h1>
-      <p class="sub">Express 5 · Prisma 7 (@prisma/adapter-mariadb) · MySQL · Zod v4 · Error Handler · Postman (Offline 100%)</p>
+      <p class="sub">Express 5 · Prisma 7 · MySQL · Zod v4 · Error Handler · Postman · Offline 100%</p>
     </div>
     <div class="topbar-actions">
       <a class="topbar-link" href="#triage">Error Triage ด่วน</a>
@@ -549,12 +549,12 @@ tbody tr:hover { background: #f8fafc; }
     <div class="chips" role="group" aria-label="กรองตามหมวด">
       <button type="button" class="chip" data-cat="all" aria-pressed="true">ทั้งหมด</button>
       <button type="button" class="chip" data-cat="checklist" aria-pressed="false">Checklist</button>
-      <button type="button" class="chip" data-cat="triage" aria-pressed="false">Error Triage</button>
+      <button type="button" class="chip" data-cat="triage" aria-pressed="false">Triage</button>
       <button type="button" class="chip" data-cat="setup" aria-pressed="false">DB &amp; Prisma</button>
       <button type="button" class="chip" data-cat="zod" aria-pressed="false">Zod v4</button>
-      <button type="button" class="chip" data-cat="crud" aria-pressed="false">CRUD ครบ</button>
-      <button type="button" class="chip" data-cat="query" aria-pressed="false">Query &amp; Relation</button>
-      <button type="button" class="chip" data-cat="errors" aria-pressed="false">Error Handler</button>
+      <button type="button" class="chip" data-cat="crud" aria-pressed="false">CRUD</button>
+      <button type="button" class="chip" data-cat="query" aria-pressed="false">Query</button>
+      <button type="button" class="chip" data-cat="errors" aria-pressed="false">Errors</button>
       <button type="button" class="chip" data-cat="postman" aria-pressed="false">Postman</button>
     </div>
   </div>
@@ -628,7 +628,7 @@ tbody tr:hover { background: #f8fafc; }
         <p class="sec-note">อาการจริงที่เกิดบ่อยสุดในเทมเพลต INT161</p>
       </div>
       <div class="recipe-grid">
-        <article class="recipe" data-cat="triage" data-tags="error triage bug 500 400 404 409 415 bigint unknown argument snake_case html pagination nan hasNextPage pool rsa timeout hang cachingRsaPublicKey P2002 P2003 P2025 include select">
+        <article class="recipe" data-cat="triage" data-tags="error triage bug 500 400 404 409 415 bigint unknown argument mode insensitive mysql express5 getter req.query snake_case html pagination nan hasNextPage pool rsa timeout hang cachingRsaPublicKey P2002 P2003 P2025 include select">
           <div class="recipe-head">
             <h3>ตารางแก้อาการเสียใน 10 วินาที</h3>
             <div class="pill-group">
@@ -709,6 +709,16 @@ tbody tr:hover { background: #f8fafc; }
                   <td>Postman หมุนค้าง / <code>pool timeout</code> / <code>RSA public key</code> error</td>
                   <td>1) MySQL ไม่รัน หรือ credentials ผิดใน <code>.env</code>/<code>prisma-client.js</code> 2) MySQL 8 ต้องการ <code>DB_RSA_PUBLIC_KEY</code> 3) connection cache ค้างหลังเปิดโปรเจกต์ทิ้งไว้</td>
                   <td>เช็ก credentials ทั้ง <code>.env</code> และ <code>prisma-client.js</code>, ตรวจ <code>DB_RSA_PUBLIC_KEY</code>, แล้ว <strong>Stop &amp; Restart Node server</strong></td>
+                </tr>
+                <tr>
+                  <td><code>PrismaClientValidationError: Unknown argument 'mode'</code></td>
+                  <td>ใส่ <code>mode: "insensitive"</code> ใน <code>contains</code> บน <strong>MySQL</strong> (MySQL ไม่รองรับ <code>mode</code> เหมือน PostgreSQL)</td>
+                  <td>ลบ <code>mode: "insensitive"</code> ออก — MySQL collation <code>utf8mb4_*_ci</code> ไม่สนตัวพิมพ์ใหญ่อยู่แล้ว</td>
+                </tr>
+                <tr>
+                  <td><code>TypeError: Cannot set property query ... which has only a getter</code></td>
+                  <td>ใน <strong>Express 5</strong> ค่า <code>req.query</code> เป็น read-only getter ห้าม assign ทับ (<code>req.query = ...</code>)</td>
+                  <td>อ่านค่าที่ผ่าน Zod จาก <code>res.locals.input.query</code> แทนเสมอ</td>
                 </tr>
                 <tr>
                   <td><code>Cannot find module '../generated/prisma/client.ts'</code></td>
@@ -832,8 +842,9 @@ DB_PASSWORD=your_password
 DB_NAME=mobile_distributor
 DB_RSA_PUBLIC_KEY=
 DATABASE_URL="mysql://root:your_password@localhost:3306/mobile_distributor"</code></pre>
-          <pre data-file="Terminal · คำสั่ง Prisma 7 (ต้องระบุ --config prisma7.config.ts)" data-lang="shell"><code>npx prisma db pull --config prisma7.config.ts
-npx prisma generate --config prisma7.config.ts</code></pre>
+          <pre data-file="Terminal · คำสั่ง Prisma 7 และรันเซิร์ฟเวอร์ (package.json ไม่มี script start)" data-lang="shell"><code>npx prisma db pull --config prisma7.config.ts
+npx prisma generate --config prisma7.config.ts
+node --watch src/app-for-6812346789.js</code></pre>
           <p><strong>หมายเหตุ <code>DB_RSA_PUBLIC_KEY</code>:</strong> ใน <code>src/configs/prisma-client.js</code> เทมเพลตส่ง <code>cachingRsaPublicKey: process.env.DB_RSA_PUBLIC_KEY</code> เข้า <code>PrismaMariaDb</code> ถ้าฐานห้องสอบให้ path/ค่า key มาให้ใส่ใน <code>.env</code>; ถ้าใช้ MySQL บนเครื่องตัวเองแล้วไม่ได้ตั้ง key ให้ปล่อยว่าง (หรือเช็กว่า adapter ไม่ติด auth error)</p>
         </article>
 
@@ -1276,22 +1287,25 @@ export async function removeObject(id) {
         <p class="sec-note">ตรงตามสไลด์สัปดาห์ 13 และโค้ดอาจารย์ใน <code>product-service.js</code></p>
       </div>
       <div class="recipe-grid">
-        <article class="recipe" data-cat="query" data-tags="prisma where filter contains equals startsWith endsWith gt gte lt lte in AND OR NOT orderBy sort">
+        <article class="recipe" data-cat="query" data-tags="prisma where filter contains mode insensitive mysql equals startsWith endsWith gt gte lt lte in AND OR NOT some relation _count count orderBy sort">
           <div class="recipe-head">
-            <h3>ตาราง Filter Operators (<code>where</code>) &amp; การเรียง (<code>orderBy</code>)</h3>
+            <h3>ตาราง Filter Operators (<code>where</code>), Relation Filter, <code>_count</code> &amp; <code>orderBy</code></h3>
             <div class="pill-group"><span class="pill pill-recipe">Cheat Sheet</span></div>
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th scope="col">เงื่อนไขโจทย์</th><th scope="col">โค้ด Prisma ใน <code>where</code></th></tr></thead>
+              <thead><tr><th scope="col">เงื่อนไขโจทย์</th><th scope="col">โค้ด Prisma ใน <code>where</code> / query</th></tr></thead>
               <tbody>
                 <tr><td>ตรงเป๊ะ (exact match / FK / boolean)</td><td><code>where.status = "AVAILABLE"</code> หรือ <code>where.brandId = brandId</code></td></tr>
-                <tr><td>มีคำนี้อยู่ข้างใน (LIKE %x%)</td><td><code>where.name = { contains: name }</code></td></tr>
+                <tr><td>มีคำนี้อยู่ข้างใน (LIKE %x%)</td><td><code>where.name = { contains: name }</code> <em>(ห้ามใส่ <code>mode: "insensitive"</code> บน MySQL!)</em></td></tr>
                 <tr><td>ขึ้นต้น / ลงท้ายด้วย</td><td><code>where.sku = { startsWith: "APL" }</code> / <code>{ endsWith: "@sit.kmutt.ac.th" }</code></td></tr>
                 <tr><td>ช่วงตัวเลข / วันที่ (≥ และ ≤)</td><td><code>where.price = { gte: minPrice, lte: maxPrice }</code> (หรือ <code>gt</code>, <code>lt</code>)</td></tr>
                 <tr><td>อยู่ในรายการค่าที่กำหนด</td><td><code>where.category = { in: ["Smartphone", "Tablet"] }</code></td></tr>
                 <tr><td>หลายเงื่อนไข (AND โดยปริยาย)</td><td>ใส่หลาย key ใน <code>where</code> พร้อมกันได้เลย</td></tr>
                 <tr><td>เงื่อนไข “อย่างใดอย่างหนึ่ง” (OR) + ยกเว้น (NOT)</td><td><code>where.OR = [{ name: { contains: q } }, { color: { contains: q } }]</code><br><code>where.NOT = { status: "DISCONTINUED" }</code></td></tr>
+                <tr><td>กรองลูกจากฟิลด์ของแม่ (to-one relation)</td><td><code>where.brand = { name: { contains: brandName } }</code></td></tr>
+                <tr><td>กรองแม่ที่มีลูกตรงเงื่อนไข (to-many relation)</td><td><code>where.products = { some: { category: "Smartphone" } }</code> (หรือ <code>every</code>, <code>none</code>)</td></tr>
+                <tr><td>นับจำนวนรายการลูก (<code>_count</code>)</td><td><code>include: { _count: { select: { products: true } } }</code></td></tr>
                 <tr><td>เรียงหลายฟิลด์ (<code>orderBy</code> array)</td><td><code>orderBy: [{ price: "desc" }, { id: "asc" }]</code></td></tr>
               </tbody>
             </table>
@@ -1590,6 +1604,19 @@ function applyFilters() {
         : `${indexedRecipes.length} การ์ดพร้อมใช้`;
 }
 
+// Keep --toolbar-h synced dynamically so sticky bar never overlaps anchor headings
+const toolbarEl = document.querySelector(".toolbar");
+function syncToolbarHeight() {
+    if (toolbarEl) {
+        document.documentElement.style.setProperty("--toolbar-h", toolbarEl.offsetHeight + "px");
+    }
+}
+syncToolbarHeight();
+if (typeof ResizeObserver !== "undefined" && toolbarEl) {
+    new ResizeObserver(syncToolbarHeight).observe(toolbarEl);
+}
+window.addEventListener("resize", syncToolbarHeight);
+
 for (const chip of chips) {
     chip.addEventListener("click", () => {
         activeCategory = chip.dataset.cat;
@@ -1597,6 +1624,10 @@ for (const chip of chips) {
             c.setAttribute("aria-pressed", String(c === chip));
         }
         applyFilters();
+        const top = document.querySelector(".shell")?.offsetTop ?? 0;
+        if (window.scrollY > top) {
+            window.scrollTo({ top: Math.max(0, top - (toolbarEl?.offsetHeight || 0) - 8), behavior: "smooth" });
+        }
     });
 }
 
