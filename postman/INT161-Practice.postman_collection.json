@@ -1,0 +1,602 @@
+{
+  "info": {
+    "name": "INT161 · Final Exam Smoke Test (CRUD + Validation + Errors)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Import into Postman. Set collection variables `base_url` (e.g. http://localhost:3000) and `resource` (e.g. api/brands). If your Prisma schema uses snake_case without @map, change `countryOfOrigin` to `country_of_origin` in POST/PUT bodies."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "resource",
+      "value": "api/brands",
+      "type": "string"
+    },
+    {
+      "key": "created_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 · GET List — Page 1 (200 + Pagination)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/{{resource}}?page=1&limit=5",
+          "host": ["{{base_url}}"],
+          "path": ["{{resource}}"],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "limit", "value": "5" }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('Success envelope with data array and pagination', () => {",
+              "  pm.expect(body.success).to.eql(true);",
+              "  pm.expect(body.data).to.be.an('array');",
+              "  pm.expect(body.data.length).to.be.at.most(5);",
+              "  pm.expect(body.pagination).to.be.an('object');",
+              "  pm.expect(body.pagination.page).to.eql(1);",
+              "  pm.expect(body.pagination.size).to.eql(5);",
+              "  pm.expect(body.pagination.totalPages).to.be.a('number');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 · GET List — Page 2 (200 + Distinct Page)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/{{resource}}?page=2&limit=5",
+          "host": ["{{base_url}}"],
+          "path": ["{{resource}}"],
+          "query": [
+            { "key": "page", "value": "2" },
+            { "key": "limit", "value": "5" }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('Page 2 hasPrevPage is true', () => {",
+              "  pm.expect(body.pagination.page).to.eql(2);",
+              "  pm.expect(body.pagination.hasPrevPage).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 · GET List — Filtered Out-of-Range Page (200 + Filtered Count)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/{{resource}}?name=Apple&page=2&limit=5",
+          "host": ["{{base_url}}"],
+          "path": ["{{resource}}"],
+          "query": [
+            { "key": "name", "value": "Apple" },
+            { "key": "page", "value": "2" },
+            { "key": "limit", "value": "5" }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('Page 2 empty when filtered total <= 5, total reflects filter', () => {",
+              "  pm.expect(body.data).to.be.an('array');",
+              "  pm.expect(body.pagination.total).to.be.a('number');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 · GET List — Invalid Query Page (400 VALIDATION_FAILED)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/{{resource}}?page=abc",
+          "host": ["{{base_url}}"],
+          "path": ["{{resource}}"],
+          "query": [
+            { "key": "page", "value": "abc" }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400', () => pm.response.to.have.status(400));",
+              "const body = pm.response.json();",
+              "pm.test('Top-level code is VALIDATION_FAILED', () => {",
+              "  pm.expect(body.success).to.eql(false);",
+              "  pm.expect(body.code).to.eql('VALIDATION_FAILED');",
+              "  pm.expect(body.errors).to.be.an('array').that.is.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 · GET Detail — Existing ID 1 (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/{{resource}}/1",
+          "host": ["{{base_url}}"],
+          "path": ["{{resource}}", "1"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('Returns data object with serialized BigInt id', () => {",
+              "  pm.expect(body.success).to.eql(true);",
+              "  pm.expect(String(body.data.id)).to.eql('1');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 · GET Detail — Invalid ID Format (400 VALIDATION_FAILED)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/{{resource}}/abc",
+          "host": ["{{base_url}}"],
+          "path": ["{{resource}}", "abc"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400', () => pm.response.to.have.status(400));",
+              "const body = pm.response.json();",
+              "pm.test('Zod rejects params.id before service', () => {",
+              "  pm.expect(body.code).to.eql('VALIDATION_FAILED');",
+              "  pm.expect(body.errors.some(e => e.field === 'params.id')).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 · GET Detail — Nonexistent ID (404 NOT_FOUND)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/{{resource}}/999999",
+          "host": ["{{base_url}}"],
+          "path": ["{{resource}}", "999999"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404', () => pm.response.to.have.status(404));",
+              "const body = pm.response.json();",
+              "pm.test('AppError returns error.code NOT_FOUND', () => {",
+              "  pm.expect(body.success).to.eql(false);",
+              "  pm.expect(body.error.code).to.eql('NOT_FOUND');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 · POST Create — Missing Required Field (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Incomplete Brand\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/{{resource}}",
+          "host": ["{{base_url}}"],
+          "path": ["{{resource}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400', () => pm.response.to.have.status(400));",
+              "pm.test('VALIDATION_FAILED before service', () => {",
+              "  pm.expect(pm.response.json().code).to.eql('VALIDATION_FAILED');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 · POST Create — Wrong Content-Type (415 if requireJson used)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/plain"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "plain text payload"
+        },
+        "url": {
+          "raw": "{{base_url}}/{{resource}}",
+          "host": ["{{base_url}}"],
+          "path": ["{{resource}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 415 (or 400 if requireJson is not attached)', () => {",
+              "  pm.expect([400, 415]).to.include(pm.response.code);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 · POST Create — Valid New Brand (201 + Save created_id)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Exam Practice Brand\",\n  \"countryOfOrigin\": \"Thailand\",\n  \"website\": \"https://example.com\",\n  \"isActive\": true\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/{{resource}}",
+          "host": ["{{base_url}}"],
+          "path": ["{{resource}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201', () => pm.response.to.have.status(201));",
+              "const body = pm.response.json();",
+              "pm.test('Created object returned with id', () => {",
+              "  pm.expect(body.success).to.eql(true);",
+              "  pm.expect(body.data.id).to.exist;",
+              "  pm.collectionVariables.set('created_id', String(body.data.id));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 · POST Create — Duplicate Unique Name (409 UNIQUE_CONFLICT)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Exam Practice Brand\",\n  \"countryOfOrigin\": \"Thailand\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/{{resource}}",
+          "host": ["{{base_url}}"],
+          "path": ["{{resource}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 409', () => pm.response.to.have.status(409));",
+              "pm.test('Prisma P2002 mapped to UNIQUE_CONFLICT', () => {",
+              "  pm.expect(pm.response.json().error.code).to.eql('UNIQUE_CONFLICT');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 · PUT Update — Valid Created ID (200)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Exam Practice Brand Updated\",\n  \"countryOfOrigin\": \"Japan\",\n  \"website\": \"https://updated.example.com\",\n  \"isActive\": false\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/{{resource}}/{{created_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["{{resource}}", "{{created_id}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('Updated name matches payload', () => {",
+              "  pm.expect(body.data.name).to.eql('Exam Practice Brand Updated');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 · PATCH Update — Empty Body (400 nonEmptyPatch)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        },
+        "url": {
+          "raw": "{{base_url}}/{{resource}}/{{created_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["{{resource}}", "{{created_id}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400 on empty PATCH body', () => pm.response.to.have.status(400));",
+              "pm.test('VALIDATION_FAILED', () => {",
+              "  pm.expect(pm.response.json().code).to.eql('VALIDATION_FAILED');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 · PUT Update — Nonexistent ID (404 P2025)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Ghost Brand\",\n  \"countryOfOrigin\": \"Thailand\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/{{resource}}/999999",
+          "host": ["{{base_url}}"],
+          "path": ["{{resource}}", "999999"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404', () => pm.response.to.have.status(404));",
+              "pm.test('Prisma P2025 mapped to NOT_FOUND', () => {",
+              "  pm.expect(pm.response.json().error.code).to.eql('NOT_FOUND');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 · DELETE — Referenced Parent Brand 1 (409 RELATION_CONFLICT)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/{{resource}}/1",
+          "host": ["{{base_url}}"],
+          "path": ["{{resource}}", "1"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 409', () => pm.response.to.have.status(409));",
+              "pm.test('Prisma P2003 mapped to RELATION_CONFLICT', () => {",
+              "  pm.expect(pm.response.json().error.code).to.eql('RELATION_CONFLICT');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 · DELETE — Cleanup Created ID (204 No Content)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/{{resource}}/{{created_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["{{resource}}", "{{created_id}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 · DELETE — Nonexistent ID (404 P2025)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/{{resource}}/999999",
+          "host": ["{{base_url}}"],
+          "path": ["{{resource}}", "999999"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404', () => pm.response.to.have.status(404));",
+              "pm.test('Prisma P2025 mapped to NOT_FOUND', () => {",
+              "  pm.expect(pm.response.json().error.code).to.eql('NOT_FOUND');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

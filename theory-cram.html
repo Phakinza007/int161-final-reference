@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INT161 · ชีตทวนข้อกา 60 ข้อ (Closed Book — อ่านก่อนเข้าสอบ)</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --surface-alt: #f8fafc;
+  --ink: #0f172a;
+  --ink-soft: #334155;
+  --muted: #475569;
+  --line: #d8e0e8;
+  --line-strong: #94a3b8;
+  --accent: #0f766e;
+  --accent-tint: #e6f4f1;
+  --warn-bg: #fffbeb;
+  --warn-border: #d97706;
+  --warn-ink: #78350f;
+  --danger-bg: #fef2f2;
+  --danger-border: #dc2626;
+  --danger-ink: #7f1d1d;
+  --ok-bg: #ecfdf5;
+  --ok-border: #059669;
+  --ok-ink: #065f46;
+  --code-bg: #f1f5f9;
+  --radius: 8px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.62 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+a { color: var(--accent); text-underline-offset: 0.18em; }
+button { font: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.topbar {
+  background: #0f172a;
+  color: #f8fafc;
+  border-bottom: 3px solid #d97706;
+  padding: 0.9rem 1.25rem;
+}
+.topbar-inner {
+  max-width: 72rem;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1.25rem;
+}
+.topbar h1 { margin: 0; font-size: 1.25rem; line-height: 1.25; }
+.topbar p { margin: 0.18rem 0 0; font-size: 0.86rem; color: #fde68a; }
+.topbar-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.36rem 0.72rem;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #f1f5f9;
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+.topbar-link:hover { background: #334155; color: #fff; }
+
+.navstrip {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(244, 246, 248, 0.96);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+  padding: 0.55rem 1.25rem;
+}
+.navstrip-inner {
+  max-width: 72rem;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.navpill {
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-size: 0.83rem;
+  font-weight: 500;
+}
+.navpill:hover { border-color: var(--accent); color: var(--accent); }
+
+main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 3rem;
+}
+
+.banner-closed {
+  background: var(--danger-bg);
+  border: 1px solid #f87171;
+  color: var(--danger-ink);
+  border-radius: var(--radius);
+  padding: 0.7rem 0.9rem;
+  margin-bottom: 1.15rem;
+  font-size: 0.9rem;
+}
+
+section {
+  margin-bottom: 1.4rem;
+  scroll-margin-top: 4rem;
+}
+.sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.35rem;
+  margin-bottom: 0.7rem;
+}
+.sec-head h2 { margin: 0; font-size: 1.16rem; }
+.sec-head span { font-size: 0.83rem; color: var(--muted); }
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 0.8rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem;
+  margin-bottom: 0.8rem;
+}
+.grid-2 .card { margin-bottom: 0; }
+.card h3 { margin: 0 0 0.45rem; font-size: 0.98rem; color: var(--ink); }
+p { margin: 0.4rem 0; }
+ul, ol { margin: 0.4rem 0; padding-left: 1.2rem; }
+li + li { margin-top: 0.24rem; }
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86em;
+  background: var(--code-bg);
+  border: 1px solid #e2e8f0;
+  padding: 0.05em 0.3em;
+  border-radius: 4px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin: 0.45rem 0;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.86rem;
+  background: var(--surface);
+}
+th, td {
+  text-align: left;
+  padding: 0.44rem 0.58rem;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+tr:last-child td { border-bottom: none; }
+th { background: var(--surface-alt); font-weight: 700; }
+
+.note-warn {
+  margin-top: 0.5rem;
+  padding: 0.55rem 0.72rem;
+  background: var(--warn-bg);
+  border: 1px solid #f59e0b;
+  color: var(--warn-ink);
+  border-radius: 6px;
+  font-size: 0.87rem;
+}
+
+/* Active-recall flashcards */
+.fc-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.7rem;
+}
+.fc-btn {
+  padding: 0.34rem 0.7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fc-btn:hover { background: var(--accent-tint); border-color: var(--accent); color: var(--accent); }
+.fc-list { display: grid; gap: 0.55rem; }
+.fc-item {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.fc-q {
+  width: 100%;
+  text-align: left;
+  background: var(--surface);
+  border: none;
+  padding: 0.7rem 0.9rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.fc-q:hover { background: var(--surface-alt); }
+.fc-tag {
+  flex-shrink: 0;
+  font-size: 0.74rem;
+  padding: 0.12rem 0.48rem;
+  border-radius: 999px;
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-weight: 600;
+}
+.fc-a {
+  padding: 0.65rem 0.9rem 0.75rem;
+  background: var(--ok-bg);
+  border-top: 1px solid #a7f3d0;
+  color: var(--ok-ink);
+  font-size: 0.89rem;
+}
+
+@media (max-width: 700px) {
+  main, .topbar, .navstrip { padding-left: 0.85rem; padding-right: 0.85rem; }
+}
+
+@media print {
+  .navstrip, .fc-controls, .topbar-link { display: none !important; }
+  body { background: #fff; font-size: 10.5pt; }
+  .topbar { background: #fff; color: #000; border-bottom: 2px solid #000; padding: 0 0 0.45rem; }
+  .topbar p { color: #333; }
+  .card, .fc-item, tr { break-inside: avoid; }
+  .fc-a { display: block !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <h1>INT161 · ชีตทวนข้อกา 60 ข้อ (Closed Book)</h1>
+      <p>อ่านทวนคืนนี้และพรุ่งนี้เช้าก่อนเข้าห้องสอบ — เน้น 4 บทหลัง Midterm ตามประกาศอาจารย์</p>
+    </div>
+    <a class="topbar-link" href="index.html">← กลับคู่มือภาคปฏิบัติ</a>
+  </div>
+</header>
+
+<nav class="navstrip" aria-label="หมวดข้อกา">
+  <div class="navstrip-inner">
+    <a class="navpill" href="#u-auth">1. Auth / JWT / RBAC (ออกเยอะ!)</a>
+    <a class="navpill" href="#u-prisma">2. Prisma ORM &amp; CRUD</a>
+    <a class="navpill" href="#u-zod">3. Input Validation &amp; Zod</a>
+    <a class="navpill" href="#u-query">4. Filtering, Pagination &amp; Relations</a>
+    <a class="navpill" href="#flashcards">5. 15 คำถามหลอกยอดฮิต</a>
+  </div>
+</nav>
+
+<main>
+  <div class="banner-closed">
+    <strong>กติกาสำคัญ:</strong> ข้อสอบช้อยส์ (~60 ข้อ) เป็น <strong>Closed Book ห้ามเปิดไฟล์นี้ในห้องสอบ</strong> ใช้สำหรับอ่านทวนก่อนสอบเท่านั้น ส่วนไฟล์ <a href="index.html"><code>index.html</code></a> ใช้สำหรับภาคปฏิบัติตามเงื่อนไขที่อาจารย์อนุญาต
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- UNIT 1 (HIGHEST PRIORITY FOR MCQ): AUTH & AUTHORIZATION      -->
+  <!-- ============================================================ -->
+  <section id="u-auth">
+    <div class="sec-head">
+      <h2>1. JWT Authentication &amp; Authorization (บท 10 — เน้นออกข้อกา)</h2>
+      <span>อ้างอิง <code>10-INT161-Auth.pdf</code> และคาบ 12 พ.ย.</span>
+    </div>
+
+    <div class="grid-2">
+      <article class="card">
+        <h3>Authentication vs Authorization &amp; Signing vs Encryption</h3>
+        <ul>
+          <li><strong>Authentication</strong> = “คุณคือใคร?” (ยืนยันตัวตน → ผ่านแล้วได้ <code>req.user</code>; ไม่ผ่านได้ <code>401 Unauthorized</code>)</li>
+          <li><strong>Authorization</strong> = “คุณมีสิทธิ์ทำอะไร?” (เกิด <em>หลัง</em> Authentication → ไม่มีสิทธิ์ได้ <code>403 Forbidden</code>)</li>
+          <li><strong>Signing (ลายเซ็นดิจิทัล)</strong> = ยืนยัน <strong>Integrity &amp; Authenticity</strong> (ข้อมูลไม่ถูกแก้ + ออกโดยเจ้าของ key จริง) <em>ไม่ได้ซ่อนข้อมูล</em> ใครก็ decode Payload อ่านได้!</li>
+          <li><strong>Encryption (การเข้ารหัส)</strong> = รักษา <strong>Confidentiality</strong> (ซ่อนข้อมูลไม่ให้คนอื่นอ่าน)</li>
+          <li><strong>HS256 (HMAC-SHA256)</strong> = Symmetric ใช้ Secret Key ตัวเดียวทั้ง sign และ verify</li>
+          <li><strong>RS256 (RSA)</strong> = Asymmetric ใช้ <strong>Private Key</strong> (ฝั่ง Keycloak/Auth Server) เพื่อ sign และใช้ <strong>Public Key (JWKS)</strong> (ฝั่ง Backend API) เพื่อ verify → ไม่ต้องเก็บ client secret ใน API!</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3>โครงสร้าง JWT (RFC 7519) &amp; 7 Registered Claims</h3>
+        <p>มี <strong>3 ส่วนคั่นด้วยจุด (<code>.</code>)</strong>: <code>Header.Payload.Signature</code></p>
+        <ul>
+          <li><strong>Header:</strong> ประเภท (<code>typ: "JWT"</code>), อัลกอริทึม (<code>alg: "RS256"</code> / <code>"HS256"</code>), และ <code>kid</code> (Key ID ใช้จับคู่ Public Key ใน JWKS)</li>
+          <li><strong>Payload:</strong> เก็บ <strong>Claims</strong> (ข้อมูลผู้ใช้ + metadata)</li>
+          <li><strong>Signature:</strong> ป้องกันการปลอมแปลง/แก้ไข Header และ Payload</li>
+        </ul>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Claim</th><th>ชื่อเต็ม</th><th>ความหมาย</th></tr></thead>
+            <tbody>
+              <tr><td><code>iss</code></td><td>Issuer</td><td>ผู้ออก token (เช่น Keycloak realm URL)</td></tr>
+              <tr><td><code>sub</code></td><td>Subject</td><td>รหัสประจำตัวเจ้าของ token (user ID)</td></tr>
+              <tr><td><code>aud</code></td><td>Audience</td><td>ปลายทาง API ที่ token นี้อนุญาตให้ใช้ (เช่น <code>express-api</code>)</td></tr>
+              <tr><td><code>exp</code></td><td>Expiration</td><td>เวลาหมดอายุ (Unix timestamp)</td></tr>
+              <tr><td><code>nbf</code></td><td>Not Before</td><td>ห้ามใช้ก่อนเวลานี้</td></tr>
+              <tr><td><code>iat</code></td><td>Issued At</td><td>เวลาที่ออก token</td></tr>
+              <tr><td><code>jti</code></td><td>JWT ID</td><td>รหัสเฉพาะของ token (ใช้กัน replay / revoke)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+
+    <div class="grid-2" style="margin-top:0.8rem;">
+      <article class="card">
+        <h3>Token Lifecycle, Headers &amp; <code>jose</code> Middleware (<code>authenticate.js</code>)</h3>
+        <ul>
+          <li><strong>4 ขั้น Lifecycle:</strong> <strong>Issue</strong> (ออกตอน login) → <strong>Validate</strong> (ตรวจทุก request) → <strong>Renew</strong> (ใช้ Refresh Token ขอ Access Token ใหม่) → <strong>Revoke</strong> (ยกเลิกตอน logout/รั่วไหล)</li>
+          <li><strong>Request Header:</strong> <code>Authorization: Bearer &lt;access_token&gt;</code></li>
+          <li><strong>Response Headers สำคัญในสไลด์:</strong>
+            <ul>
+              <li>ตอบ <code>401</code> พร้อม <code>WWW-Authenticate: Bearer</code> (หรือ <code>Bearer error="invalid_token"</code>)</li>
+              <li>Protected route (<code>/me</code>, <code>/orders</code>) ตั้ง <code>Cache-Control: no-store</code> กันไม่ให้ cache ข้อมูลส่วนตัว</li>
+            </ul>
+          </li>
+          <li><strong>ทำไมต้องสร้าง <code>const publicKeys = createRemoteJWKSet(url)</code> ไว้นอก middleware?</strong> เพื่อให้ทุก request ใช้ <strong>cache ของ Public Keys ร่วมกัน</strong> (Request แรกไป GET Keycloak JWKS แล้วเก็บ cache; Request ถัดไปใช้ cache + จับคู่ด้วย <code>kid</code> ใน JWT header)</li>
+          <li><strong>สิ่งที่ <code>jwtVerify()</code> ตรวจ:</strong> signature, <code>issuer</code>, <code>audience</code>, <code>algorithms: ['RS256']</code>, <code>requiredClaims: ['sub','exp','iat']</code>, <code>clockTolerance: 5</code> และเช็ก <code>payload.typ === 'Bearer'</code></li>
+          <li><strong>Status Codes ของ Auth Middleware:</strong>
+            <ul>
+              <li><code>401</code>: ไม่มี header / รูปแบบไม่ใช่ Bearer / token ปลอมหรือหมดอายุ / <code>typ !== 'Bearer'</code></li>
+              <li><code>503</code>: ดึง JWKS public key จาก Keycloak ไม่ได้ (<code>JWKSTimeout</code>, <code>ERR_JWKS_INVALID</code>, network error)</li>
+              <li><code>403</code>: ผ่าน <code>authenticate</code> แล้ว (<code>req.user</code> มีค่า) แต่ role ใน <code>req.user.realm_access?.roles</code> ไม่ตรงกับ <code>authorize(...allowedRoles)</code></li>
+            </ul>
+          </li>
+        </ul>
+        <div class="note-warn"><strong>จุดหลอกยอดฮิต:</strong> Authentication <strong>ไม่ใช่</strong> Ownership check! การตรวจว่ามี token ถูกต้องบอกได้แค่ว่า “เป็นใคร” ไม่ได้แปลว่ามีสิทธิ์ดู order ของคนอื่น</div>
+      </article>
+
+      <article class="card">
+        <h3>Authorization Models (RBAC / PBAC / ABAC) &amp; Keycloak Flow</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>โมเดล</th><th>หลักการ</th><th>ตัวอย่าง</th></tr></thead>
+            <tbody>
+              <tr><td><strong>RBAC</strong> (Role-Based)</td><td>กำหนดสิทธิ์ผูกกับ <strong>Role</strong> แล้ว assign Role ให้ผู้ใช้</td><td><code>authorize('student', 'teacher')</code>, <code>authorize('admin')</code></td></tr>
+              <tr><td><strong>PBAC</strong> (Permission-Based)</td><td>กำหนดสิทธิ์ละเอียดเป็นราย action (fine-grained)</td><td><code>book:create</code>, <code>book:delete</code>, <code>order:view</code></td></tr>
+              <tr><td><strong>ABAC</strong> (Attribute-Based)</td><td>ใช้ Policy Rule ประเมินจาก attribute ของ <strong>user + resource + environment</strong></td><td><code>ALLOW if user.department == "Finance" AND resource.type == "Invoice" AND request.time &lt; 6pm</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><strong>ข้อดีของ JWT + RBAC:</strong> Stateless &amp; Scalable (ไม่ต้องเก็บ session ฝั่ง server), Fine-grained, Secure (signed + expiry), Microservices ready</li>
+          <li><strong>ลำดับ Middleware บน Protected Route:</strong> <code>app.get('/admin/report', authenticate, authorize('admin'), handler)</code> — <strong>ต้องวาง <code>authenticate</code> ก่อน <code>authorize</code> เสมอ</strong> เพราะ <code>authorize</code> อ่าน <code>req.user</code></li>
+          <li><strong>Keycloak Direct Access Token (Postman):</strong> <code>POST .../protocol/openid-connect/token</code> แบบ <code>x-www-form-urlencoded</code> ส่ง <code>grant_type=password</code>, <code>client_id</code>, <code>username</code>, <code>password</code>, <code>scope=openid profile email</code></li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- UNIT 2: PRISMA ORM                                           -->
+  <!-- ============================================================ -->
+  <section id="u-prisma">
+    <div class="sec-head">
+      <h2>2. Prisma ORM &amp; Layered Architecture (บท 08)</h2>
+      <span>อ้างอิง <code>08-INT161-prisma-orm.pdf</code> และ <code>13-INT161-prisma-filtering-and-pagination.pdf</code></span>
+    </div>
+    <div class="grid-2">
+      <article class="card">
+        <h3>Layered System &amp; 3 เครื่องมือหลักของ Prisma</h3>
+        <ul>
+          <li><strong>3 Layers ใน REST API:</strong> Presentation Layer (Controller/Route) → Business Logic Layer (Service) → Persistence Layer (Repository/Prisma Client) — แยกหน้าที่ชัดเจน (Separation of Concerns)</li>
+          <li><strong>Prisma Client:</strong> Auto-generated, type-safe query builder (ต้องรัน <code>npx prisma generate</code> ทุกครั้งที่แก้ <code>schema.prisma</code>)</li>
+          <li><strong>Prisma Migrate:</strong> จัดการ schema migration จากโมเดลไปสร้าง/แก้ตารางใน DB</li>
+          <li><strong>Prisma Studio:</strong> GUI บนเว็บสำหรับดูและแก้ไขข้อมูลใน DB</li>
+          <li><strong>2 วิธีได้ Data Model:</strong> (1) เขียนเองแล้วใช้ Prisma Migrate (2) Introspect จาก DB ที่มีอยู่แล้วด้วย <code>npx prisma db pull</code></li>
+          <li><strong>Prisma 7 Setup:</strong> ใช้ <code>prisma7.config.ts</code> (อ่าน <code>DATABASE_URL</code>), <code>provider = "prisma-client"</code>, และ driver adapter <code>@prisma/adapter-mariadb</code> + <code>app.set("json replacer", ...)</code> สำหรับแปลง <code>BigInt</code> เป็น string</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3>สรุป Prisma CRUD Methods (10 เมธอดที่ออกช้อยส์)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Method</th><th>การทำงาน</th><th>กรณีไม่เจอ / ซ้ำ</th></tr></thead>
+            <tbody>
+              <tr><td><code>create()</code></td><td>เพิ่ม 1 แถว</td><td>unique ซ้ำ → <code>P2002</code></td></tr>
+              <tr><td><code>createMany()</code></td><td>เพิ่มหลายแถวใน 1 transaction</td><td>ใส่ <code>skipDuplicates: true</code> เพื่อข้ามแถวซ้ำ</td></tr>
+              <tr><td><code>findUnique()</code></td><td>หา 1 แถวด้วย <code>@id</code> หรือ <code>@unique</code> เท่านั้น</td><td>ไม่เจอ → คืน <strong><code>null</code></strong></td></tr>
+              <tr><td><code>findFirst()</code></td><td>หาแถวแรกที่ตรง <code>where</code> ใด ๆ (ไม่ต้อง unique)</td><td>ไม่เจอ → คืน <strong><code>null</code></strong></td></tr>
+              <tr><td><code>findMany()</code></td><td>หาหลายแถวตามเงื่อนไข</td><td>ไม่เจอ → คืน <strong><code>[]</code></strong></td></tr>
+              <tr><td><code>update()</code></td><td>แก้ 1 แถวด้วย unique field</td><td>ไม่เจอ → โยน <strong><code>P2025</code></strong></td></tr>
+              <tr><td><code>updateMany()</code></td><td>แก้หลายแถวที่ตรง <code>where</code></td><td>คืน <code>{ count }</code> (ไม่ throw)</td></tr>
+              <tr><td><code>upsert()</code></td><td>มีอยู่แล้วให้ <code>update</code>, ไม่มีให้ <code>create</code></td><td>ใช้ <code>where</code> unique</td></tr>
+              <tr><td><code>delete()</code></td><td>ลบ 1 แถวด้วย unique field</td><td>ไม่เจอ → <code>P2025</code>; ติด FK → <code>P2003</code></td></tr>
+              <tr><td><code>deleteMany()</code></td><td>ลบหลายแถวตาม <code>where</code></td><td>คืน <code>{ count }</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- UNIT 3: INPUT VALIDATION & ZOD                               -->
+  <!-- ============================================================ -->
+  <section id="u-zod">
+    <div class="sec-head">
+      <h2>3. Input Validation &amp; Zod (บท 11)</h2>
+      <span>อ้างอิง <code>11-INT161-Validation.pdf</code> และคาบ 19 พ.ย.</span>
+    </div>
+    <div class="grid-2">
+      <article class="card">
+        <h3>แนวคิดหลัก &amp; ความต่างของแต่ละวิธีใน Zod</h3>
+        <ul>
+          <li><strong>ทำไม Prisma + TypeScript อย่างเดียวไม่พอ?</strong> TypeScript ถูกลบทิ้งตอน runtime, <code>req.body/params/query</code> เป็น untrusted input, <code>req.params</code> &amp; <code>req.query</code> เป็น <code>string</code> เสมอ (ส่งเข้า Prisma <code>skip/take</code> พัง), และถ้าไม่ validate จะหลุดไปเป็น <code>500 PrismaClientValidationError</code></li>
+          <li><strong>Validate at the Boundary:</strong> ตรวจที่ Middleware (<code>Request → Auth → Validation → Controller/Service</code>) ก่อนถึง DB และเก็บค่าที่ผ่านแล้วแยกจาก <code>req</code> ดิบ (เช่น <code>res.locals.input</code>)</li>
+          <li><strong>OWASP:</strong> Open Worldwide Application Security Project (ป้องกัน injection / mass assignment)</li>
+          <li><strong><code>.parse(data)</code> vs <code>.safeParse(data)</code>:</strong> <code>.parse()</code> <strong>throws error</strong> เมื่อผิด (ต้อง try/catch); <code>.safeParse()</code> / <code>.safeParseAsync()</code> <strong>ไม่ throw</strong> คืน <code>{ success: true, data }</code> หรือ <code>{ success: false, error }</code></li>
+          <li><strong><code>z.object()</code> vs <code>z.strictObject()</code>:</strong> <code>z.object()</code> ตัดฟิลด์เกินออกเงียบ ๆ (strip) แล้วผ่าน; <code>z.strictObject()</code> <strong>ปฏิเสธทันที (fail)</strong> เมื่อมีฟิลด์แปลกปลอม (เช่น <code>isAdmin: true</code>)</li>
+          <li><strong>Optional vs Nullable vs Nullish (สำคัญกับ Prisma <code>?</code>):</strong>
+            <ul>
+              <li><code>.optional()</code> = <code>T | undefined</code> (ละฟิลด์ได้ แต่ส่ง <code>null</code> ไม่ได้)</li>
+              <li><code>.nullable()</code> = <code>T | null</code> (ส่ง <code>null</code> ได้ แต่ห้ามละฟิลด์)</li>
+              <li><code>.nullish()</code> = <code>T | null | undefined</code> (ได้ทั้งคู่)</li>
+            </ul>
+          </li>
+          <li><strong><code>z.coerce</code> vs <code>.transform()</code> vs <code>.refine()</code>:</strong> <code>z.coerce</code> แปลงชนิดก่อนตรวจ (ระวัง <code>z.coerce.boolean()</code> แปลง <code>"false"</code> เป็น <code>true</code>!); <code>.transform()</code> แปลงค่าหลังตรวจ; <code>.refine()</code> เขียนกฎตรวจเอง (รวมถึงตรวจข้ามฟิลด์เช่น <code>end &gt; start</code>)</li>
+          <li><strong>Validator Libraries ในสไลด์:</strong> Zod (Schema + TS native + <code>z.infer</code>), Joi (Schema, Hapi team), express-validator (Middleware + validator.js), Yup (Schema, React/Formik), Valibot (Lightweight คล้าย Zod)</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3>HTTP Status Error Contract (จำแม่น ๆ ออกช้อยส์แน่นอน)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Status</th><th>ความหมายตามสไลด์ Validation &amp; Error Handling</th></tr></thead>
+            <tbody>
+              <tr><td><code>400</code></td><td>Bad Request — malformed JSON (JSON พัง) หรือนโยบาย API ใช้ 400 สำหรับ schema failure (แบบ <code>validate.js</code> ในเทมเพลต)</td></tr>
+              <tr><td><code>401</code></td><td>Unauthorized — ยังไม่ได้ยืนยันตัวตน / token ไม่มี, ปลอม, หรือหมดอายุ</td></tr>
+              <tr><td><code>403</code></td><td>Forbidden — ยืนยันตัวตนแล้ว แต่ Role/Permission ไม่พอ</td></tr>
+              <tr><td><code>404</code></td><td>Not Found — หา resource ไม่เจอ (<code>findUnique === null</code> หรือ <code>P2025</code>)</td></tr>
+              <tr><td><code>409</code></td><td>Conflict — ขัดแย้งกับ state ใน DB (unique ซ้ำ <code>P2002</code>, relation FK <code>P2003</code>)</td></tr>
+              <tr><td><code>413</code></td><td>Payload Too Large — request body ใหญ่เกิน limit ที่ตั้งไว้</td></tr>
+              <tr><td><code>415</code></td><td>Unsupported Media Type — ไม่ได้ส่ง <code>Content-Type: application/json</code></td></tr>
+              <tr><td><code>422</code></td><td>Unprocessable Entity — JSON ถูกไวยากรณ์ (well-formed) แต่ข้อมูลไม่ผ่านกฎ validation contract</td></tr>
+              <tr><td><code>500</code></td><td>Internal Server Error — ข้อผิดพลาดไม่คาดคิด (ต้องไม่รั่ว stack trace / รายละเอียดภายในให้ client)</td></tr>
+              <tr><td><code>503</code></td><td>Service Unavailable — ระบบภายนอกไม่พร้อม (เช่น ดึง JWKS public key จาก Keycloak ไม่ได้)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- UNIT 4: FILTERING, PAGINATION & RELATIONS                    -->
+  <!-- ============================================================ -->
+  <section id="u-query">
+    <div class="sec-head">
+      <h2>4. Prisma Filtering, Sorting, Pagination &amp; Relations (บท 13)</h2>
+      <span>อ้างอิง <code>13-INT161-prisma-filtering-and-pagination.pdf</code> และคาบ 26 พ.ย.</span>
+    </div>
+    <div class="grid-2">
+      <article class="card">
+        <h3>Offset Pagination vs Cursor-Based Pagination</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>หัวข้อ</th><th>Offset (<code>skip</code> + <code>take</code>)</th><th>Cursor (<code>cursor</code> + <code>take</code>)</th></tr></thead>
+            <tbody>
+              <tr><td>สูตร / กลไก</td><td><code>skip: (page - 1) * limit</code>, <code>take: limit</code></td><td>วางตัวชี้ (cursor) ที่ record ล่าสุดแล้วอ่านต่อจากตำแหน่งนั้น</td></tr>
+              <tr><td>ข้อดี</td><td>กระโดดไปหน้าไหนก็ได้ (หน้า 1, 2, 9) เหมาะกับเว็บที่มีเลขหน้า</td><td>เร็วสม่ำเสมอแม้ข้อมูลลึกมาก เหมาะกับมือถือ / infinite scroll</td></tr>
+              <tr><td>ข้อเสีย</td><td><strong>หน้าลึก ๆ ช้า</strong> เพราะ SQL ต้องอ่านแถวต้น ๆ แล้วข้ามทิ้ง (scan &amp; skip)</td><td>กระโดดข้ามไปหน้า 9 ตรง ๆ ไม่ได้</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><strong>ทำไมต้องใช้ <code>prisma.$transaction([findMany, count])</code> ด้วย <code>where</code> เดียวกัน?</strong> เพื่อให้จำนวน <code>totalItems</code> และ <code>totalPages</code> นับเฉพาะรายการที่ตรงตัวกรอง (ถ้าไม่ใส่ <code>where</code> ใน <code>count()</code> จะนับทั้งตารางผิด!)</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h3><code>where</code>, <code>orderBy</code>, <code>include</code> vs <code>select</code></h3>
+        <ul>
+          <li><strong><code>where</code>:</strong> หลายฟิลด์ใน object เดียวกันเชื่อมด้วย <strong>AND</strong> โดยปริยาย; ใช้ <code>OR: [...]</code> เมื่อต้องการ “อย่างใดอย่างหนึ่ง” และ <code>NOT: {...}</code> เมื่อต้องการยกเว้น</li>
+          <li><strong>Operators:</strong> <code>equals</code>, <code>contains</code>, <code>startsWith</code>, <code>endsWith</code>, <code>gt</code>/<code>gte</code>, <code>lt</code>/<code>lte</code>, <code>in</code></li>
+          <li><strong><code>orderBy</code>:</strong> เรียงด้วย <code>"asc"</code> หรือ <code>"desc"</code> (เรียงหลายฟิลด์ใช้ array)</li>
+          <li><strong><code>include</code>:</strong> ดึงทุก scalar field ของโมเดลหลัก + โหลด relation ที่ระบุเพิ่ม</li>
+          <li><strong><code>select</code>:</strong> เลือกดึงเฉพาะฟิลด์ที่ระบุตั้งแต่ระดับ SQL (<strong>ดีกว่า</strong>ดึงทุกคอลัมน์เข้า memory แล้วค่อยตัดใน JS!) — ข้อดี 3 ข้อในสไลด์: (1) payload เล็กลง (2) โครง response ชัดขึ้น (3) ป้องกันการหลุด sensitive fields (เช่น password)</li>
+          <li><strong>กฎเหล็ก Prisma:</strong> ห้ามใส่ <code>include</code> และ <code>select</code> ในระดับเดียวกันของ query (ถ้าใช้ <code>select</code> อยู่แล้ว ให้ซ้อน relation ด้วย <code>brand: { select: { name: true } }</code>)</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- 5. 15 ACTIVE-RECALL FLASHCARDS                               -->
+  <!-- ============================================================ -->
+  <section id="flashcards">
+    <div class="sec-head">
+      <h2>5. 15 คำถามหลอกยอดฮิต (คลิกเพื่อดูเฉลย)</h2>
+      <span>ฝึกตอบในใจก่อนคลิกเปิดเฉลยเพื่อวัดความจำก่อนเข้าห้องสอบ</span>
+    </div>
+    <div class="fc-controls">
+      <button type="button" class="fc-btn" id="show-all">เปิดเฉลยทั้งหมด</button>
+      <button type="button" class="fc-btn" id="hide-all">ซ่อนเฉลยทั้งหมด</button>
+    </div>
+    <div class="fc-list" id="fc-list">
+      <div class="fc-item">
+        <button type="button" class="fc-q" aria-expanded="false"><span>1. JWT ที่ sign ด้วย RS256 ซ่อนข้อมูลใน Payload ไม่ให้คนอื่นอ่านได้ใช่หรือไม่?</span><span class="fc-tag">Auth</span></button>
+        <div class="fc-a" hidden><strong>ไม่ใช่!</strong> Signing (RS256/HS256) ใช้ยืนยัน <strong>Integrity &amp; Authenticity</strong> เท่านั้น Payload เป็นแค่ Base64URL ใครก็ถอดอ่านได้ (ต้องใช้ Encryption ถ้าต้องการ Confidentiality) จึงห้ามใส่รหัสผ่านหรือความลับไว้ใน JWT Payload</div>
+      </div>
+      <div class="fc-item">
+        <button type="button" class="fc-q" aria-expanded="false"><span>2. ใน <code>authenticate.js</code> ทำไมต้องประกาศ <code>createRemoteJWKSet(publicKeyUrl)</code> ไว้นอกฟังก์ชัน middleware?</span><span class="fc-tag">Auth</span></button>
+        <div class="fc-a" hidden>เพื่อให้ทุก request <strong>ใช้ cache ของ Public Keys (JWKS) ร่วมกัน</strong> — ถ้าประกาศไว้ข้างใน ทุก request จะต้องยิง HTTP GET ไปขอ public key จาก Keycloak ใหม่ทุกครั้ง ทำให้ช้าและเสี่ยง rate-limit/timeout</div>
+      </div>
+      <div class="fc-item">
+        <button type="button" class="fc-q" aria-expanded="false"><span>3. Token ถูกต้องทุกอย่างแต่ Role ไม่ตรง → ได้ status อะไร? แล้วถ้าดึง Public Key จาก Keycloak ไม่ได้ (JWKS timeout) → ได้ status อะไร?</span><span class="fc-tag">Auth</span></button>
+        <div class="fc-a" hidden>Role ไม่ตรงได้ <strong><code>403 Forbidden</code></strong> (ผ่าน authentication แล้วแต่ไม่ผ่าน authorization) ส่วนดึง JWKS ไม่ได้ตอบ <strong><code>503 Service Unavailable</code></strong> (ไม่ใช่ 401 เพราะไม่ใช่ความผิดของ token ผู้ใช้)</div>
+      </div>
+      <div class="fc-item">
+        <button type="button" class="fc-q" aria-expanded="false"><span>4. ความต่างระหว่าง HS256 กับ RS256 ในการ verify JWT ฝั่ง Backend API คืออะไร?</span><span class="fc-tag">Auth</span></button>
+        <div class="fc-a" hidden><strong>HS256</strong> ใช้ Shared Secret ตัวเดียวกันทั้งออกและตรวจ token (Symmetric); <strong>RS256</strong> ใช้ Private Key ออก token ที่ Auth Server และแจก <strong>Public Key (JWKS)</strong> ให้ Backend API ใช้ verify โดยไม่ต้องเก็บ secret ไว้ที่ API (Asymmetric)</div>
+      </div>
+      <div class="fc-item">
+        <button type="button" class="fc-q" aria-expanded="false"><span>5. กฎ <code>ALLOW if user.department == 'Finance' AND resource.type == 'Invoice' AND request.time &lt; 6pm</code> คือ Authorization แบบใด?</span><span class="fc-tag">Auth</span></button>
+        <div class="fc-a" hidden><strong>ABAC (Attribute-Based Access Control)</strong> เพราะตัดสินสิทธิ์จาก Policy Rule ที่ใช้ attribute ของทั้ง user, resource และ environment (เวลา)</div>
+      </div>
+      <div class="fc-item">
+        <button type="button" class="fc-q" aria-expanded="false"><span>6. 7 Registered Claims ใน JWT (<code>iss</code>, <code>sub</code>, <code>aud</code>, <code>exp</code>, <code>nbf</code>, <code>iat</code>, <code>jti</code>) ตัวไหนคือรหัสผู้ใช้ และตัวไหนคือเวลาหมดอายุ?</span><span class="fc-tag">Auth</span></button>
+        <div class="fc-a" hidden><code>sub</code> (Subject) คือรหัสประจำตัวผู้ใช้ (ใน <code>/me</code> ใช้ <code>req.user.sub</code>), <code>exp</code> (Expiration) คือเวลาหมดอายุ, <code>iss</code> = ผู้ออก, <code>aud</code> = API ปลายทาง, <code>nbf</code> = ห้ามใช้ก่อน, <code>iat</code> = เวลาออก, <code>jti</code> = JWT ID</div>
+      </div>
+      <div class="fc-item">
+        <button type="button" class="fc-q" aria-expanded="false"><span>7. ทำไม Protected route อย่าง <code>GET /me</code> ในสไลด์ถึงใส่ <code>res.set('Cache-Control', 'no-store')</code>?</span><span class="fc-tag">Auth</span></button>
+        <div class="fc-a" hidden>เพื่อป้องกันไม่ให้ browser หรือ proxy เก็บ response ที่มีข้อมูลส่วนตัวของผู้ใช้ไว้ใน cache</div>
+      </div>
+      <div class="fc-item">
+        <button type="button" class="fc-q" aria-expanded="false"><span>8. ส่ง <code>{ name: "Samsung", isAdmin: true }</code> เข้า <code>z.object({ name: z.string() })</code> เทียบกับ <code>z.strictObject({ name: z.string() })</code> ต่างกันอย่างไร?</span><span class="fc-tag">Zod</span></button>
+        <div class="fc-a" hidden><code>z.object()</code> <strong>ผ่าน</strong> และตัด <code>isAdmin</code> ทิ้ง (strip) คืน <code>{ name: "Samsung" }</code>; ส่วน <code>z.strictObject()</code> <strong>Validation ล้มเหลวทันที</strong> เพราะปฏิเสธ unknown key <code>isAdmin</code></div>
+      </div>
+      <div class="fc-item">
+        <button type="button" class="fc-q" aria-expanded="false"><span>9. ส่ง <code>null</code> ให้ฟิลด์ที่ประกาศด้วย <code>.optional()</code> ใน Zod จะผ่านหรือไม่?</span><span class="fc-tag">Zod</span></button>
+        <div class="fc-a" hidden><strong>ไม่ผ่าน!</strong> <code>.optional()</code> รับเฉพาะ <code>T | undefined</code> (ละฟิลด์ได้แต่ส่ง <code>null</code> ไม่ได้) ถ้ายอมรับ <code>null</code> ต้องใช้ <code>.nullable()</code> หรือถ้ารับทั้ง <code>null</code> และ <code>undefined</code> ใช้ <code>.nullish()</code></div>
+      </div>
+      <div class="fc-item">
+        <button type="button" class="fc-q" aria-expanded="false"><span>10. <code>z.coerce.boolean().parse("false")</code> ได้ค่าอะไร และควรแก้อย่างไรสำหรับ query string?</span><span class="fc-tag">Zod</span></button>
+        <div class="fc-a" hidden>ได้ <strong><code>true</code></strong>! เพราะ <code>Boolean("false")</code> เป็น non-empty string จึงเป็น truthy วิธีที่ถูกสำหรับ query string คือ <code>z.enum(['true', 'false']).transform(v =&gt; v === 'true')</code></div>
+      </div>
+      <div class="fc-item">
+        <button type="button" class="fc-q" aria-expanded="false"><span>11. ตามสไลด์ Error Contract: <code>400</code>, <code>415</code>, <code>422</code> แตกต่างกันอย่างไร?</span><span class="fc-tag">Validation</span></button>
+        <div class="fc-a" hidden><code>400</code> = malformed JSON (หรือใช้เป็นนโยบาย validation failure แบบเทมเพลต); <code>415</code> = Unsupported Media Type (ไม่ได้ส่ง <code>application/json</code>); <code>422</code> = JSON ถูกไวยากรณ์ (well-formed) แต่ค่าข้างในไม่ผ่านกฎ schema contract</div>
+      </div>
+      <div class="fc-item">
+        <button type="button" class="fc-q" aria-expanded="false"><span>12. ใน Prisma เมื่อค้นหาไม่เจอแถว <code>findUnique()</code>, <code>findMany()</code>, <code>update()</code>, <code>delete()</code> คืนค่า/พฤติกรรมต่างกันอย่างไร?</span><span class="fc-tag">Prisma</span></button>
+        <div class="fc-a" hidden><code>findUnique()</code> คืน <code>null</code>; <code>findMany()</code> คืน <code>[]</code>; ส่วน <code>update()</code> และ <code>delete()</code> โยน error รหัส <strong><code>P2025</code></strong></div>
+      </div>
+      <div class="fc-item">
+        <button type="button" class="fc-q" aria-expanded="false"><span>13. รหัส Error ของ Prisma <code>P2002</code>, <code>P2003</code>, <code>P2025</code> แปลว่าอะไร และแปลงเป็น HTTP status ใด?</span><span class="fc-tag">Prisma</span></button>
+        <div class="fc-a" hidden><code>P2002</code> = Unique constraint violation → <code>409</code>; <code>P2003</code> = Foreign key / relation conflict → <code>409</code>; <code>P2025</code> = Record to update/delete not found → <code>404</code></div>
+      </div>
+      <div class="fc-item">
+        <button type="button" class="fc-q" aria-expanded="false"><span>14. ทำไม Offset Pagination (<code>skip</code>/<code>take</code>) ถึงช้าเมื่อเลขหน้าสูง ๆ และกรณีไหนควรใช้ Cursor Pagination?</span><span class="fc-tag">Pagination</span></button>
+        <div class="fc-a" hidden>Offset pagination ต้องให้ DB อ่านและข้ามแถวตั้งแต่ต้นจนถึง <code>skip</code> ทุกครั้ง (หน้าลึกจึงช้า) ส่วน <strong>Cursor pagination</strong> อ่านต่อจากตำแหน่ง cursor โดยตรง จึงเร็วสม่ำเสมอ เหมาะกับ infinite scroll / แอปมือถือที่ไถข้อมูลต่อเนื่อง</div>
+      </div>
+      <div class="fc-item">
+        <button type="button" class="fc-q" aria-expanded="false"><span>15. ทำไมการเลือกฟิลด์ด้วย Prisma <code>select</code> ถึงดีกว่าการ <code>findMany()</code> ทุกคอลัมน์แล้วค่อย <code>.map()</code> ตัดฟิลด์ออกใน Express?</span><span class="fc-tag">Prisma</span></button>
+        <div class="fc-a" hidden>เพราะ <code>select</code> สั่งให้ SQL ดึงเฉพาะคอลัมน์ที่ต้องการตั้งแต่ระดับ Database → ลด I/O, ลด memory ของแอป, payload เล็กลง และลดความเสี่ยงที่ sensitive fields จะถูกโหลดขึ้นมาใน memory</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const buttons = [...document.querySelectorAll(".fc-q")];
+function setOpen(btn, open) {
+    btn.setAttribute("aria-expanded", String(open));
+    btn.nextElementSibling.hidden = !open;
+}
+for (const btn of buttons) {
+    btn.addEventListener("click", () => {
+        const isOpen = btn.getAttribute("aria-expanded") === "true";
+        setOpen(btn, !isOpen);
+    });
+}
+document.querySelector("#show-all").addEventListener("click", () => {
+    for (const btn of buttons) setOpen(btn, true);
+});
+document.querySelector("#hide-all").addEventListener("click", () => {
+    for (const btn of buttons) setOpen(btn, false);
+});
+</script>
+</body>
+</html>

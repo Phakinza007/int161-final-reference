@@ -1,26 +1,22 @@
-# INT161 Final Reference Implementation Plan
+# INT161 Final Reference Implementation Plan (Updated)
 
-> **For agentic workers:** ใช้ `superpowers:executing-plans` เมื่อลงมือทำรายการที่เหลือ
+**Goal** — ชุดอ้างอิงออฟไลน์ภาษาไทยสำหรับสอบปลายภาค INT161 ที่ค้นเจอภายใน 5 วินาทีเมื่อเปิดครึ่งจอคู่ WebStorm
 
-**Goal** — ทำ repo อ้างอิงภาษาไทยสำหรับซ้อมและค้นคำสั่งภาคปฏิบัติ INT161 ได้เร็ว
+**Architecture** — ยุบคู่มือภาคปฏิบัติทั้งหมดลงใน `index.html` ไฟล์เดียว (Single-file Offline Cockpit) แทนการแยกไฟล์ `.md` หลายไฟล์เพื่อลดเวลาสลับหน้าต่างในห้องสอบ พร้อม Postman collection สำหรับ smoke test และแยก `theory-cram.html` สำหรับอ่านทวนข้อกา Closed Book ก่อนเข้าสอบ
 
-**Architecture** — ใช้ README เป็นหน้าค้นตามงานและชื่อไฟล์ คู่มือกับชุดทดสอบใช้โจทย์ `/brands` เดิมและข้อมูลฝึก การเปรียบเทียบกับเทมเพลตสอบอ้างจากไฟล์ที่ผู้เรียนได้รับ
+**Tech Stack** — Standalone HTML/CSS/JS (Zero CDN), Express 5, Prisma 7 (`@prisma/adapter-mariadb`), MySQL, Zod v4, Postman v2.1
 
-**Tech Stack** — Markdown, Express, Prisma, MySQL, Zod และ Postman
+## รายการงานและสถานะ
 
-**Spec** — [README](../../../README.md) และหัวข้อภาคปฏิบัติที่ประกาศ ได้แก่ Pagination, Data Filtering, Relations, Input Validations และ Exception Handler
-
-## ขอบเขต
-
-- ใช้ข้อมูลตัวอย่างกับฐานฝึก แยกออกจากข้อมูลเชื่อมต่อและไฟล์แจกประจำตัว
-- โค้ดตัวอย่างในคู่มือระบุไฟล์และฟังก์ชันปลายทางทุกครั้ง
-- คู่มือระบุเงื่อนไขสอบตามประกาศ โดยข้อกาเป็น Close Book
-
-## งานและเกณฑ์ผ่าน
-
-1. [x] สร้าง `README.md` เป็นหน้าเปิดเร็ว มีผังไฟล์ DB, Zod, Prisma, response และตารางเทส
-2. [ ] ทำ `guides/01-db-setup.md` ให้ตรวจ CLI กับ runtime แยกกัน ระบุขั้นตรวจ model และ generated client เทสกับ MySQL ฐานฝึกโดยเรียก endpoint รายการแล้วได้ 200
-3. [ ] ทำ `guides/02-get-list.md` ให้เดินจาก query ผ่าน `where`, `findMany`, `count`, `include/select` ไปถึง `apiResponse` เทสหน้า 1 และ 2 ได้คนละชุด ผลนับตรงกับตัวกรอง และ metadata สื่อว่ามีหน้าถัดไปเฉพาะเมื่อหน้าปัจจุบันยังไม่ถึงหน้าสุดท้าย
-4. [ ] ทำ `guides/03-validation-errors.md` ให้เห็นโค้ดตรง route และ service ของ GET รายตัวกับ POST เทส ID ผิดรูปแบบได้ 400, ID ถูกแต่หาไม่เจอได้ 404, ID ที่มีอยู่ได้ 200 และ POST body ไม่ครบได้ 400
-5. [ ] เพิ่ม `postman/INT161-Practice.postman_collection.json` ใช้ `base_url` สำหรับฐานฝึก ตั้ง assertion ให้ตรวจสถานะและฟิลด์สำคัญของผลลัพธ์ นำเข้า Postman ได้ และทดสอบทั้งกรณีสำเร็จกับผิดรูปแบบ
-6. [ ] เพิ่ม `practice/01-brands.md` เป็นโจทย์รวมที่ให้เติมเอง มีไฟล์เป้าหมายและผลคาดหวังครบ ตั้งแต่ DB/Prisma readiness ไปจนถึง `400` และ `404`
+1. [x] รวมคู่มือภาคปฏิบัติทั้งหมดลง [`index.html`](../../../index.html) ครบ P0 + P1:
+   - Exam-Day 10-Min Launch Checklist (ติ๊กจำสถานะได้)
+   - Error Triage 14 อาการเสียจริง (BigInt, `snake_case`/`@map`, `include` vs `select`, ลืม `...paginationFields`, `priceSchema` string-only, ลืม `app.use(errorHandler)`, สลับ argument `AppError`, `size` vs `limit`, `hasNextPage`, `415`, `DB_RSA_PUBLIC_KEY`/pool timeout)
+   - `app-for-*.js` + DB/Prisma 7 setup + สูตร `@map`
+   - Zod v4 Cookbook ครบทุก helper ใน `common-schema.js`, `brand-schema.js`, `product-schema.js` (รวม `.refine()`/`.transform()` และเตือน Zod v4 ไม่มี `.deepPartial()`)
+   - Complete CRUD (`GET /`, `GET /:id`, `POST /`, `PUT /:id`, `PATCH /:id`, `DELETE /:id`) ทั้ง route และ service ครบทุก import
+   - Filtering (`where` operators, `OR`/`NOT`), Dynamic `orderBy`, `$transaction([findMany, count])`, `select` DTO + Flatten relation (`.map(...)`)
+   - Exception Contract Matrix (`400`, `404`, `409`, `415`, `500`, `P2002`, `P2003`, `P2025`)
+   - Recipe-level live search (`/` / `⌘K` / `Esc`), Category filter chips, Auto-reset copy button, JS/Prisma/JSON/Shell highlighter, Split-screen (~700px) และ Print CSS
+2. [x] สร้าง [`postman/INT161-Practice.postman_collection.json`](../../../postman/INT161-Practice.postman_collection.json) 17 เคสพร้อม assertions ครบ `200/201/204/400/404/409/415`
+3. [x] สร้าง [`theory-cram.html`](../../../theory-cram.html) ชีตทวนข้อกา 60 ข้อ (Closed Book — อ่านก่อนเข้าสอบ) ครบ 4 บทหลัง Midterm + 15 Flashcards
+4. [x] ซิงก์ [`README.md`](../../../README.md) ให้ตรงไฟล์และโครงสร้างล่าสุด
