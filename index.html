@@ -714,7 +714,7 @@ tbody tr:hover { background: #f8fafc; }
                 <tr>
                   <td>Postman หมุนค้าง / <code>pool timeout</code> / <code>RSA public key</code> error</td>
                   <td>1) MySQL ไม่รัน หรือ credentials ผิดใน <code>.env</code>/<code>prisma-client.js</code> 2) MySQL 8 ต้องการ <code>DB_RSA_PUBLIC_KEY</code> 3) connection cache ค้างหลังเปิดโปรเจกต์ทิ้งไว้</td>
-                  <td>เช็ก credentials ทั้ง <code>.env</code> และ <code>prisma-client.js</code>, ตรวจ <code>DB_RSA_PUBLIC_KEY</code>, แล้ว <strong>Stop &amp; Restart Node server</strong></td>
+                  <td>เช็ก credentials ทั้ง <code>.env</code> และ <code>prisma-client.js</code>, ตรวจ <code>DB_RSA_PUBLIC_KEY</code>, ลองรัน <code>npx prisma generate</code> + <code>npx prisma studio</code> เช็กว่าต่อ DB ได้จริง (กด <code>Ctrl+C</code> ปิด studio) แล้ว <strong>Restart Node server</strong></td>
                 </tr>
                 <tr>
                   <td><code>PrismaClientValidationError: Unknown argument 'mode'</code></td>
@@ -829,9 +829,9 @@ app.listen(port, () =&gt; {
         <p class="sec-note">Prisma 7 แยก config CLI กับ runtime adapter ชัดเจน</p>
       </div>
       <div class="recipe-grid">
-        <article class="recipe" data-cat="setup" data-tags="mysql prisma7 .env DATABASE_URL DB_HOST DB_PORT DB_USER DB_PASSWORD DB_NAME DB_RSA_PUBLIC_KEY cachingRsaPublicKey prisma-client db pull generate">
+        <article class="recipe" data-cat="setup" data-tags="mysql prisma7 .env DATABASE_URL DB_HOST DB_PORT DB_USER DB_PASSWORD DB_NAME DB_RSA_PUBLIC_KEY cachingRsaPublicKey prisma-client db pull db push generate studio migrate node watch npm install">
           <div class="recipe-head">
-            <h3>ตั้งค่า <code>.env</code> + <code>prisma-client.js</code> และคำสั่ง Prisma 7 CLI</h3>
+            <h3>ตั้งค่า <code>.env</code> + <code>prisma-client.js</code> และคำสั่ง Prisma 7 CLI ทั้งหมดที่ต้องใช้</h3>
             <div class="pill-group">
               <span class="pill pill-recipe">Copy-Ready</span>
               <span class="pill pill-file">.env · prisma7.config.ts · prisma-client.js</span>
@@ -848,9 +848,32 @@ DB_PASSWORD=your_password
 DB_NAME=mobile_distributor
 DB_RSA_PUBLIC_KEY=
 DATABASE_URL="mysql://root:your_password@localhost:3306/mobile_distributor"</code></pre>
-          <pre data-file="Terminal · คำสั่ง Prisma 7 และรันเซิร์ฟเวอร์ (package.json ไม่มี script start)" data-lang="shell"><code>npx prisma db pull --config prisma7.config.ts
+          <pre data-file="Terminal · คำสั่ง Prisma 7 และรันเซิร์ฟเวอร์ครบชุด (ถ้าไฟล์ชื่อ prisma.config.ts ไม่ต้องใส่ --config)" data-lang="shell"><code># 1. ลง package (กรณี ZIP สอบยังไม่มี node_modules — ทำช่วง 15 นาทีแรกที่มีเน็ต)
+npm install
+
+# 2. ดึงโครงตารางจาก DB จริงมาเขียนลง prisma/schema.prisma
+npx prisma db pull --config prisma7.config.ts
+
+# 3. สร้าง Prisma Client ใหม่ (ต้องรันทุกครั้งหลัง db pull หรือหลังแก้ @map / relation!)
 npx prisma generate --config prisma7.config.ts
+
+# 4. (ตัวช่วยเช็ก DB) เปิด Prisma Studio ดูข้อมูล/เช็กว่าต่อ DB ติด (เสร็จแล้วกด Ctrl+C ปิด)
+npx prisma studio --config prisma7.config.ts
+
+# 5. รัน API server แบบ auto-reload (package.json เทมเพลตไม่มี script start)
 node --watch src/app-for-6812346789.js</code></pre>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">คำสั่ง</th><th scope="col">ใช้เมื่อไหร่ในห้องสอบ</th></tr></thead>
+              <tbody>
+                <tr><td><code>npx prisma db pull --config prisma7.config.ts</code></td><td><strong>ใช้ตอนเริ่มต้น</strong> เมื่อฐานข้อมูลสอบมีตารางอยู่แล้ว ดึงขึ้นมาเป็น <code>schema.prisma</code></td></tr>
+                <tr><td><code>npx prisma generate --config prisma7.config.ts</code></td><td><strong>ต้องรันทุกครั้ง</strong> หลัง <code>db pull</code> หรือหลังแก้ <code>@map</code> / ชื่อ relation ใน <code>schema.prisma</code></td></tr>
+                <tr><td><code>npx prisma studio --config prisma7.config.ts</code></td><td>เปิดหน้าเว็บเช็กว่าต่อ DB ติดและตรวจข้อมูลหลังยิง <code>POST/PUT/DELETE</code> (ปิดด้วย <code>Ctrl+C</code>)</td></tr>
+                <tr><td><code>node --watch src/app-for-*.js</code></td><td>รัน API server ให้รีสตาร์ตเองเมื่อเซฟไฟล์ (แก้ชื่อไฟล์ให้ตรงรหัสนักศึกษาจริง)</td></tr>
+                <tr><td><code>npx prisma db push</code> / <code>migrate</code></td><td><strong>❌ ไม่ต้องใช้บนฐานสอบที่มีตารางแล้ว!</strong> (อาจารย์ย้ำว่าอันตรายเพราะไปแก้โครงตารางใน DB จริง)</td></tr>
+              </tbody>
+            </table>
+          </div>
           <p><strong>หมายเหตุ <code>DB_RSA_PUBLIC_KEY</code>:</strong> ใน <code>src/configs/prisma-client.js</code> เทมเพลตส่ง <code>cachingRsaPublicKey: process.env.DB_RSA_PUBLIC_KEY</code> เข้า <code>PrismaMariaDb</code> ถ้าฐานห้องสอบให้ path/ค่า key มาให้ใส่ใน <code>.env</code>; ถ้าใช้ MySQL บนเครื่องตัวเองแล้วไม่ได้ตั้ง key ให้ปล่อยว่าง (หรือเช็กว่า adapter ไม่ติด auth error)</p>
         </article>
 
