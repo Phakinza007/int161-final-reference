@@ -634,7 +634,7 @@ tbody tr:hover { background: #f8fafc; }
         <p class="sec-note">อาการจริงที่เกิดบ่อยสุดในเทมเพลต INT161</p>
       </div>
       <div class="recipe-grid">
-        <article class="recipe" data-cat="triage" data-tags="error triage bug 500 400 404 409 415 bigint unknown argument mode insensitive mysql express5 getter req.query snake_case html pagination nan hasNextPage pool rsa timeout hang cachingRsaPublicKey P2002 P2003 P2025 include select">
+        <article class="recipe" data-cat="triage" data-tags="error triage bug 500 400 404 409 415 bigint unknown argument mode insensitive mysql express5 getter req.query snake_case html pagination nan hasNextPage pool rsa allowPublicKeyRetrieval caching_sha256_password access denied unknown database econnrefused timeout hang cachingRsaPublicKey P2002 P2003 P2025 include select">
           <div class="recipe-head">
             <h3>ตารางแก้อาการเสียใน 10 วินาที</h3>
             <div class="pill-group">
@@ -712,9 +712,29 @@ tbody tr:hover { background: #f8fafc; }
                   <td>ใน Postman เลือก <strong>Body → raw → JSON</strong> หรือใส่ Header <code>Content-Type: application/json</code></td>
                 </tr>
                 <tr>
-                  <td>Postman หมุนค้าง / <code>pool timeout</code> / <code>RSA public key</code> error</td>
-                  <td>1) MySQL ไม่รัน หรือ credentials ผิดใน <code>.env</code>/<code>prisma-client.js</code> 2) MySQL 8 ต้องการ <code>DB_RSA_PUBLIC_KEY</code> 3) connection cache ค้างหลังเปิดโปรเจกต์ทิ้งไว้</td>
-                  <td>เช็ก credentials ทั้ง <code>.env</code> และ <code>prisma-client.js</code>, ตรวจ <code>DB_RSA_PUBLIC_KEY</code>, ลองรัน <code>npx prisma generate</code> + <code>npx prisma studio</code> เช็กว่าต่อ DB ได้จริง (กด <code>Ctrl+C</code> ปิด studio) แล้ว <strong>Restart Node server</strong></td>
+                  <td><code>RSA public key</code> / <code>caching_sha256_password</code></td>
+                  <td>MySQL 8 ขอ public key ตอนต่อผ่าน <code>@prisma/adapter-mariadb</code> แบบไม่เปิด SSL</td>
+                  <td>ใส่ <code>allowPublicKeyRetrieval: true</code> เพิ่มใน <code>new PrismaMariaDb({ ... })</code> ใน <code>src/configs/prisma-client.js</code> (หรือใส่ path <code>DB_RSA_PUBLIC_KEY</code> ตามที่โจทย์ให้)</td>
+                </tr>
+                <tr>
+                  <td><code>Access denied for user</code></td>
+                  <td><code>DB_USER</code> หรือ <code>DB_PASSWORD</code> ผิด</td>
+                  <td>เช็กทั้ง <code>DB_PASSWORD</code> และ <code>DATABASE_URL</code> (ถ้ารหัสผ่านมี <code>@</code> ต้อง encode เป็น <code>%40</code> ใน <code>DATABASE_URL</code>)</td>
+                </tr>
+                <tr>
+                  <td><code>Unknown database '...'</code></td>
+                  <td>ชื่อ <code>DB_NAME</code> ผิด หรือยังไม่ได้ import ไฟล์ <code>.sql</code></td>
+                  <td>เช็กชื่อฐานข้อมูลใน <code>.env</code> ให้ตรงตัวสะกด หรือรัน <code>mysql -u root -p &lt; ไฟล์.sql</code></td>
+                </tr>
+                <tr>
+                  <td><code>ECONNREFUSED</code></td>
+                  <td>MySQL service ยังไม่เปิด หรือ host/port ผิด</td>
+                  <td>เช็กว่า MySQL รันอยู่ และลองเปลี่ยน <code>localhost</code> เป็น <code>127.0.0.1</code></td>
+                </tr>
+                <tr>
+                  <td><code>db pull</code> ผ่าน แต่ยิง Postman พัง / หมุนค้าง / <code>pool timeout</code></td>
+                  <td><code>DATABASE_URL</code> ถูกแล้ว แต่ <code>DB_*</code> ใน <code>.env</code> หรือ fallback ใน <code>prisma-client.js</code> ไม่ตรง หรือ connection cache ค้าง</td>
+                  <td>เช็ก <code>DB_*</code> ให้ตรง <code>DATABASE_URL</code> → รัน <code>npx prisma generate</code> + <code>npx prisma studio</code> เช็กว่าต่อติด (<code>Ctrl+C</code> ปิด) → <strong>Restart Node server</strong></td>
                 </tr>
                 <tr>
                   <td><code>PrismaClientValidationError: Unknown argument 'mode'</code></td>
